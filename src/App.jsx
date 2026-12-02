@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const SITE = {
-  name: 'Muhammad Rasheed Solar',
+  name: 'Rashid Solar',
   whatsapp: '923008868819',
   phoneDisplay: '+92 300 8868819',
   email: 'info@rashidsolar.pk',
@@ -29,7 +29,7 @@ const T = {
     ],
     procEyebrow: 'Simple process', procTitle: 'How it works',
     steps: [['Message us', 'Send your problem or requirement on WhatsApp, with photos if possible.'], ['Inspection & quote', 'We check the job and tell you the cost clearly before starting.'], ['Work done', 'Our technician completes the job and explains how to look after your system.']],
-    whyTitle: 'Why choose Muhammad Rasheed Solar',
+    whyTitle: 'Why choose Rashid Solar',
     why: [['Local team', 'Based in Mauripur — close to you in Karachi.'], ['Clear pricing', 'You know the cost before work begins.'], ['One roof', 'Solar, inverter and AC under one trusted service.']],
     areasEyebrow: 'Service area', areasTitle: 'Serving Mauripur & nearby Karachi',
     areasText: 'We are located in Musharaf Colony, Hawks Bay Road, Mauripur. We serve nearby areas including:',
@@ -42,7 +42,7 @@ const T = {
       ['Do you repair all inverter brands?', 'We repair most common inverters. Message us the brand, model and fault, and we will confirm whether we can help.'],
       ['Do you offer AC repair at home?', 'Yes, our technician can visit your home or shop for AC checkup, cleaning, gas filling and repairs.'],
     ],
-    contactEyebrow: 'Get in touch', contactTitle: 'Contact Muhammad Rasheed Solar',
+    contactEyebrow: 'Get in touch', contactTitle: 'Contact Rashid Solar',
     addrH: 'Address', addr: 'Musharaf Colony, Hawks Bay Road, Mauripur, Karachi', map: 'Open in Google Maps',
     phoneH: 'Call / WhatsApp', emailH: 'Email',
     rights: 'All rights reserved.', floating: 'WhatsApp',
@@ -67,7 +67,7 @@ const T = {
     ],
     procEyebrow: 'آسان طریقہ', procTitle: 'طریقہ کار',
     steps: [['ہمیں پیغام کریں', 'اپنا مسئلہ یا ضرورت واٹس ایپ پر بھیجیں، ممکن ہو تو تصاویر بھی۔'], ['معائنہ اور کوٹیشن', 'ہم کام دیکھ کر کام شروع کرنے سے پہلے واضح قیمت بتاتے ہیں۔'], ['کام مکمل', 'ہمارا ٹیکنیشن کام مکمل کرتا ہے اور سسٹم کی دیکھ بھال کا طریقہ بتاتا ہے۔']],
-    whyTitle: 'محمد رشید سولر کیوں؟',
+    whyTitle: 'راشد سولر کیوں؟',
     why: [['مقامی ٹیم', 'مواری پور میں موجود — کراچی میں آپ کے قریب۔'], ['واضح قیمت', 'کام شروع ہونے سے پہلے آپ کو لاگت معلوم ہوتی ہے۔'], ['ایک ہی جگہ', 'سولر، انورٹر اور اے سی — ایک قابلِ اعتماد سروس۔']],
     areasEyebrow: 'سروس ایریا', areasTitle: 'مواری پور اور کراچی کے قریبی علاقے',
     areasText: 'ہم مشرف کالونی، ہاکس بے روڈ، مواری پور میں موجود ہیں اور قریبی علاقوں میں سروس دیتے ہیں، جن میں شامل ہیں:',
@@ -80,7 +80,7 @@ const T = {
       ['کیا آپ ہر برانڈ کا انورٹر ٹھیک کرتے ہیں؟', 'ہم زیادہ تر عام انورٹرز ٹھیک کرتے ہیں۔ برانڈ، ماڈل اور خرابی بتائیں، ہم تصدیق کر دیں گے۔'],
       ['کیا آپ گھر پر اے سی ریپئرنگ کرتے ہیں؟', 'جی ہاں، ہمارا ٹیکنیشن آپ کے گھر یا دکان پر آ کر اے سی کی چیکنگ، صفائی، گیس فلنگ اور مرمت کرتا ہے۔'],
     ],
-    contactEyebrow: 'رابطہ کریں', contactTitle: 'محمد رشید سولر سے رابطہ',
+    contactEyebrow: 'رابطہ کریں', contactTitle: 'راشد سولر سے رابطہ',
     addrH: 'پتہ', addr: 'مشرف کالونی، ہاکس بے روڈ، مواری پور، کراچی', map: 'گوگل میپس میں کھولیں',
     phoneH: 'کال / واٹس ایپ', emailH: 'ای میل',
     rights: 'جملہ حقوق محفوظ ہیں۔', floating: 'واٹس ایپ',
@@ -128,7 +128,7 @@ export default function App() {
       <header className={scrolled ? 'header scrolled' : 'header'}>
         <a className="brand" href="#top" onClick={close} aria-label={`${SITE.name} – home`}>
           <span className="brand-mark" aria-hidden="true">☀</span>
-          <span>{lang === 'ur' ? 'محمد رشید' : 'Muhammad Rasheed'}<span>{lang === 'ur' ? ' سولر' : ' Solar'}</span></span>
+          <span>{lang === 'ur' ? 'راشد' : 'Rashid'}<span>{lang === 'ur' ? ' سولر' : ' Solar'}</span></span>
         </a>
         <nav id="primary-nav" className={menuOpen ? 'nav open' : 'nav'} aria-label="Primary">
           {t.nav.map(([id, label]) => (
@@ -236,7 +236,9 @@ export default function App() {
         <p className="copyright">© {new Date().getFullYear()} {SITE.name}, Mauripur, Karachi. {t.rights}</p>
       </footer>
 
-      <a className="float-wa" href={wa('Hi!')} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}>{t.floating}</a>
+      <a className="float-wa" href={wa('Hi!')} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3A12.8 12.8 0 0 0 5.1 22.7L3 29l6.5-2a13 13 0 1 0 6.5-24Zm0 2.4a10.5 10.5 0 0 1 8.8 16.2A10.6 10.6 0 0 1 7.3 21.4l-.3-.5-3 1 1-2.9-.5-.6A10.6 10.6 0 0 1 16 5.4Zm-5 5.1c-.3 0-.7.1-1 .4-.4.4-1.2 1.2-1.2 3s1.2 3.5 1.4 3.7c.2.3 2.5 4 6.1 5.4 3 1.2 3.6 1 4.3.9.7-.1 2.2-.9 2.5-1.7.3-.8.3-1.5.2-1.7-.1-.2-.4-.3-.8-.5l-2.5-1.2c-.4-.2-.7-.3-1 .2-.3.4-1.1 1.4-1.4 1.7-.3.3-.5.3-.9.1-.4-.2-1.7-.6-3.2-2-1.2-1.1-2-2.4-2.2-2.8-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.2-.3.1-.5 0-.7l-1.2-2.9c-.2-.4-.5-.6-.9-.6Z" fill="currentColor"/></svg>
+      </a>
 
     </div>
   )

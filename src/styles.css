@@ -8,7 +8,7 @@ h1,h2,h3{font-family:'Poppins','Noto Nastaliq Urdu',system-ui,sans-serif}
 a{color:inherit}
 button{font-family:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
-.site-shell{overflow:hidden}
+.site-shell{overflow:hidden;width:100%;max-width:100%;overflow-x:hidden}
 .skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:#fff;padding:10px 16px;border-radius:6px;font-weight:700;text-decoration:none}
 .skip-link:focus{left:8px}
 /* header */
@@ -81,7 +81,8 @@ footer{border-top:1px solid #e1e2de;padding:36px 5.5% 90px;display:flex;flex-wra
 footer nav{display:flex;gap:22px;flex-wrap:wrap}
 footer nav a{text-decoration:none}footer nav a:hover{text-decoration:underline}
 .copyright{width:100%;margin:0;border-top:1px solid #e9eae6;padding-top:16px;font-size:12px}
-.float-wa{position:fixed;bottom:20px;inset-inline-end:20px;z-index:40;background:#25d366;color:#fff;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.float-wa{position:fixed;bottom:20px;inset-inline-end:20px;z-index:40;width:58px;height:58px;display:grid;place-items:center;background:#25d366;color:#fff;border-radius:50%;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.float-wa svg{width:32px;height:32px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media(max-width:1000px){
  .nav{display:none}.menu-button{display:flex}
