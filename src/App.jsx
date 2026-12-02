@@ -1,259 +1,242 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const SITE = {
-  name: 'Karachi Electronics',
-  email: 'hello@karachielectronics.shop',
-  whatsapp: '923001234567', // TODO: replace with your real WhatsApp number (country code, no +)
+  name: 'Rashid Solar Installation',
+  whatsapp: '923001234567', // TODO: put the real number here (92 + number without leading 0)
   phoneDisplay: '+92 300 1234567',
-  address: 'Karachi, Sindh, Pakistan',
-  hours: 'Mon–Sat, 10:00 AM – 9:00 PM',
+  email: 'info@rashidsolar.pk',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Musharaf+Colony+Hawks+Bay+Road+Mauripur+Karachi',
 }
 const wa = (text) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`
 
-const categories = [
-  { name: 'Smartphones', count: '48 products', icon: '▰', tone: 'mint' },
-  { name: 'Computing', count: '36 products', icon: '▣', tone: 'blue' },
-  { name: 'Audio', count: '24 products', icon: '◉', tone: 'peach' },
-  { name: 'Smart Devices', count: '18 products', icon: '⌂', tone: 'lavender' },
-]
-
-const products = [
-  { name: 'Nova X12 Pro', category: 'Smartphones', detail: '256 GB · Titanium', price: 'Rs. 189,999', badge: 'Best seller', icon: '◫', tone: 'black' },
-  { name: 'AirBuds Pro', category: 'Audio', detail: 'Spatial audio · ANC', price: 'Rs. 24,499', badge: 'New', icon: '◉', tone: 'cream' },
-  { name: 'StudioBook 14', category: 'Computing', detail: 'Core i7 · 16 GB RAM', price: 'Rs. 279,000', badge: 'Limited', icon: '▣', tone: 'silver' },
-  { name: 'Smart Watch S4', category: 'Smart Devices', detail: 'AMOLED · 7-day battery', price: 'Rs. 31,900', badge: 'Popular', icon: '◌', tone: 'orange' },
-]
-
-const services = [
-  ['01', 'Phone repair', 'Screen, battery and board-level repairs'],
-  ['02', 'Laptop service', 'Diagnostics, upgrades and cooling fixes'],
-  ['03', 'Fast delivery', 'Same-day delivery across central Karachi'],
-]
-
-const navItems = [
-  ['shop', 'Shop'],
-  ['categories', 'Categories'],
-  ['services', 'Services'],
-  ['about', 'About'],
-  ['contact', 'Contact'],
-]
-
-function Icon({ children, size = 20 }) {
-  return <span className="icon" aria-hidden="true" style={{ width: size, height: size }}>{children}</span>
+const T = {
+  en: {
+    dir: 'ltr', switch: 'اردو',
+    nav: [['services', 'Services'], ['process', 'How it works'], ['areas', 'Areas'], ['faq', 'FAQ'], ['contact', 'Contact']],
+    call: 'Call now', whatsapp: 'WhatsApp us',
+    eyebrow: 'Mauripur, Hawks Bay Road, Karachi',
+    h1: 'Solar, Inverter & AC experts in Karachi.',
+    lead: 'Solar installation, solar panel washing, inverter repair and AC repair at your doorstep — honest advice, quality work and quick response.',
+    cta1: 'Get free quote on WhatsApp', cta2: 'See our services',
+    stats: [['5', 'Core services'], ['Home & shop', 'Residential & commercial'], ['WhatsApp', 'Quick quotes']],
+    svcEyebrow: 'What we do', svcTitle: 'Our services', svcCta: 'Ask on WhatsApp',
+    services: [
+      ['Solar Installation', 'Complete solar system design and installation for homes, shops and offices — panels, structure, wiring and inverter setup.', 'Hi, I want a solar installation quote.'],
+      ['Inverter Repair & Installation', 'Inverter fault finding, repair, replacement and new installation with proper battery and load matching.', 'Hi, I need inverter repair or installation.'],
+      ['Solar Panel Wash', 'Professional panel cleaning to remove dust and dirt so your system gives better output.', 'Hi, I want to book solar panel washing.'],
+      ['Solar System Repair', 'Troubleshooting low output, wiring, fuses, charge controllers and other solar system problems.', 'Hi, my solar system needs repair.'],
+      ['AC Repair & Service', 'AC checkup, gas filling, cleaning, cooling issues and repair for split and window ACs.', 'Hi, I need AC repair or service.'],
+    ],
+    procEyebrow: 'Simple process', procTitle: 'How it works',
+    steps: [['Message us', 'Send your problem or requirement on WhatsApp, with photos if possible.'], ['Inspection & quote', 'We check the job and tell you the cost clearly before starting.'], ['Work done', 'Our technician completes the job and explains how to look after your system.']],
+    whyTitle: 'Why choose Rashid Solar',
+    why: [['Local team', 'Based in Mauripur — close to you in Karachi.'], ['Clear pricing', 'You know the cost before work begins.'], ['One roof', 'Solar, inverter and AC under one trusted service.']],
+    areasEyebrow: 'Service area', areasTitle: 'Serving Mauripur & nearby Karachi',
+    areasText: 'We are located in Musharaf Colony, Hawks Bay Road, Mauripur. We serve nearby areas including:',
+    areas: ['Mauripur', 'Hawks Bay Road', 'Musharaf Colony', 'Keamari', 'Baldia Town', 'SITE Area', 'Lyari', 'Orangi Town'],
+    areasNote: 'Not on the list? Message us — we may still be able to help.',
+    faqTitle: 'Frequently asked questions',
+    faq: [
+      ['How much does solar installation cost in Karachi?', 'The price depends on your load, system size and inverter/battery choice. Send your monthly bill or appliance list on WhatsApp and we will give you a clear quote.'],
+      ['Why should I wash my solar panels?', 'Dust and dirt reduce the sunlight reaching the cells. Regular cleaning helps your system produce its best output, especially in Karachi’s dusty weather.'],
+      ['Do you repair all inverter brands?', 'We repair most common inverters. Message us the brand, model and fault, and we will confirm whether we can help.'],
+      ['Do you offer AC repair at home?', 'Yes, our technician can visit your home or shop for AC checkup, cleaning, gas filling and repairs.'],
+    ],
+    contactEyebrow: 'Get in touch', contactTitle: 'Contact Rashid Solar Installation',
+    addrH: 'Address', addr: 'Musharaf Colony, Hawks Bay Road, Mauripur, Karachi', map: 'Open in Google Maps',
+    phoneH: 'Call / WhatsApp', emailH: 'Email',
+    rights: 'All rights reserved.', floating: 'WhatsApp',
+    alt: 'Illustration of a solar panel under the sun',
+  },
+  ur: {
+    dir: 'rtl', switch: 'English',
+    nav: [['services', 'خدمات'], ['process', 'طریقہ کار'], ['areas', 'علاقے'], ['faq', 'سوالات'], ['contact', 'رابطہ']],
+    call: 'ابھی کال کریں', whatsapp: 'واٹس ایپ کریں',
+    eyebrow: 'مواری پور، ہاکس بے روڈ، کراچی',
+    h1: 'کراچی میں سولر، انورٹر اور اے سی کی بہترین سروس۔',
+    lead: 'سولر انسٹالیشن، سولر پینل کی صفائی، انورٹر ریپئرنگ اور اے سی ریپئرنگ آپ کے دروازے پر — ایماندار مشورہ، معیاری کام اور فوری رسپانس۔',
+    cta1: 'واٹس ایپ پر مفت کوٹیشن لیں', cta2: 'ہماری خدمات دیکھیں',
+    stats: [['5', 'بنیادی خدمات'], ['گھر اور دکان', 'رہائشی اور کمرشل'], ['واٹس ایپ', 'فوری کوٹیشن']],
+    svcEyebrow: 'ہم کیا کرتے ہیں', svcTitle: 'ہماری خدمات', svcCta: 'واٹس ایپ پر پوچھیں',
+    services: [
+      ['سولر انسٹالیشن', 'گھروں، دکانوں اور دفاتر کے لیے مکمل سولر سسٹم کی ڈیزائننگ اور انسٹالیشن — پینلز، اسٹرکچر، وائرنگ اور انورٹر سیٹ اپ۔', 'السلام علیکم، مجھے سولر انسٹالیشن کی کوٹیشن چاہیے۔'],
+      ['انورٹر ریپئرنگ اور انسٹالیشن', 'انورٹر کی خرابی کی تشخیص، مرمت، تبدیلی اور نئی انسٹالیشن، بیٹری اور لوڈ کے مطابق۔', 'السلام علیکم، مجھے انورٹر کی ریپئرنگ یا انسٹالیشن چاہیے۔'],
+      ['سولر پینل واش', 'پینلز کی پروفیشنل صفائی تاکہ مٹی ہٹے اور آپ کا سسٹم بہتر پیداوار دے۔', 'السلام علیکم، مجھے سولر پینل واش بُک کرنا ہے۔'],
+      ['سولر سسٹم کی مرمت', 'کم پیداوار، وائرنگ، فیوز، چارج کنٹرولر اور سولر سسٹم کے دیگر مسائل کا حل۔', 'السلام علیکم، میرے سولر سسٹم کی مرمت کرانی ہے۔'],
+      ['اے سی ریپئرنگ اور سروس', 'اسپلٹ اور ونڈو اے سی کی چیکنگ، گیس فلنگ، صفائی، کولنگ کے مسائل اور مرمت۔', 'السلام علیکم، مجھے اے سی کی ریپئرنگ یا سروس چاہیے۔'],
+    ],
+    procEyebrow: 'آسان طریقہ', procTitle: 'طریقہ کار',
+    steps: [['ہمیں پیغام کریں', 'اپنا مسئلہ یا ضرورت واٹس ایپ پر بھیجیں، ممکن ہو تو تصاویر بھی۔'], ['معائنہ اور کوٹیشن', 'ہم کام دیکھ کر کام شروع کرنے سے پہلے واضح قیمت بتاتے ہیں۔'], ['کام مکمل', 'ہمارا ٹیکنیشن کام مکمل کرتا ہے اور سسٹم کی دیکھ بھال کا طریقہ بتاتا ہے۔']],
+    whyTitle: 'راشد سولر کیوں؟',
+    why: [['مقامی ٹیم', 'مواری پور میں موجود — کراچی میں آپ کے قریب۔'], ['واضح قیمت', 'کام شروع ہونے سے پہلے آپ کو لاگت معلوم ہوتی ہے۔'], ['ایک ہی جگہ', 'سولر، انورٹر اور اے سی — ایک قابلِ اعتماد سروس۔']],
+    areasEyebrow: 'سروس ایریا', areasTitle: 'مواری پور اور کراچی کے قریبی علاقے',
+    areasText: 'ہم مشرف کالونی، ہاکس بے روڈ، مواری پور میں موجود ہیں اور قریبی علاقوں میں سروس دیتے ہیں، جن میں شامل ہیں:',
+    areas: ['مواری پور', 'ہاکس بے روڈ', 'مشرف کالونی', 'کیماڑی', 'بلدیہ ٹاؤن', 'سائٹ ایریا', 'لیاری', 'اورنگی ٹاؤن'],
+    areasNote: 'آپ کا علاقہ فہرست میں نہیں؟ ہمیں پیغام کریں — شاید ہم پھر بھی مدد کر سکیں۔',
+    faqTitle: 'اکثر پوچھے جانے والے سوالات',
+    faq: [
+      ['کراچی میں سولر انسٹالیشن کتنے کی ہوتی ہے؟', 'قیمت آپ کے لوڈ، سسٹم کے سائز اور انورٹر/بیٹری کے انتخاب پر منحصر ہے۔ ماہانہ بل یا آلات کی فہرست واٹس ایپ پر بھیجیں، ہم واضح کوٹیشن دیں گے۔'],
+      ['سولر پینل کیوں دھونے چاہئیں؟', 'مٹی اور گرد سورج کی روشنی کو سیلز تک پہنچنے سے روکتی ہے۔ باقاعدہ صفائی سے، خاص طور پر کراچی کے گرد آلود موسم میں، سسٹم بہتر پیداوار دیتا ہے۔'],
+      ['کیا آپ ہر برانڈ کا انورٹر ٹھیک کرتے ہیں؟', 'ہم زیادہ تر عام انورٹرز ٹھیک کرتے ہیں۔ برانڈ، ماڈل اور خرابی بتائیں، ہم تصدیق کر دیں گے۔'],
+      ['کیا آپ گھر پر اے سی ریپئرنگ کرتے ہیں؟', 'جی ہاں، ہمارا ٹیکنیشن آپ کے گھر یا دکان پر آ کر اے سی کی چیکنگ، صفائی، گیس فلنگ اور مرمت کرتا ہے۔'],
+    ],
+    contactEyebrow: 'رابطہ کریں', contactTitle: 'راشد سولر انسٹالیشن سے رابطہ',
+    addrH: 'پتہ', addr: 'مشرف کالونی، ہاکس بے روڈ، مواری پور، کراچی', map: 'گوگل میپس میں کھولیں',
+    phoneH: 'کال / واٹس ایپ', emailH: 'ای میل',
+    rights: 'جملہ حقوق محفوظ ہیں۔', floating: 'واٹس ایپ',
+    alt: 'سورج کے نیچے سولر پینل کی تصویر',
+  },
 }
 
-export default function App() {
-  const [cartCount, setCartCount] = useState(0)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('All')
-  const [active, setActive] = useState('shop')
-  const [scrolled, setScrolled] = useState(false)
+const icons = ['☀', '⚡', '✦', '⚙', '❄']
 
-  // Highlight the nav link of the section in view + header background on scroll
+export default function App() {
+  const [lang, setLang] = useState(() => {
+    try { return localStorage.getItem('lang') || 'en' } catch { return 'en' }
+  })
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState('')
+  const t = T[lang]
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.documentElement.dir = t.dir
+    try { localStorage.setItem('lang', lang) } catch {}
+  }, [lang, t.dir])
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
-    const navObserver = 'IntersectionObserver' in window
-      ? new IntersectionObserver(
-          (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id === 'featured' ? 'categories' : e.target.id)),
-          { rootMargin: '-40% 0px -55% 0px' },
-        )
-      : null
-
-    navItems.map(([id]) => document.getElementById(id)).concat(document.getElementById('featured')).forEach((el) => el && navObserver?.observe(el))
-    return () => { window.removeEventListener('scroll', onScroll); navObserver?.disconnect() }
-  }, [])
-
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') { setMenuOpen(false); setSearchOpen(false) } }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-40% 0px -55% 0px' },
+    )
+    ;['services', 'process', 'areas', 'faq', 'contact'].forEach((id) => { const el = document.getElementById(id); el && io.observe(el) })
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey); io.disconnect() }
   }, [])
 
-  const filteredProducts = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    return products.filter((p) =>
-      (category === 'All' || p.category === category) &&
-      (!term || `${p.name} ${p.detail} ${p.category}`.toLowerCase().includes(term)))
-  }, [query, category])
-
-  const closeMenu = () => setMenuOpen(false)
-  const pickCategory = (name) => {
-    setCategory(name)
-    document.getElementById('featured')?.scrollIntoView({ behavior: 'smooth' })
-  }
+  const close = () => setMenuOpen(false)
 
   return (
     <div className="site-shell">
       <a className="skip-link" href="#main">Skip to content</a>
 
       <header className={scrolled ? 'header scrolled' : 'header'}>
-        <a className="brand" href="#shop" aria-label={`${SITE.name} – home`} onClick={closeMenu}>
-          <span className="brand-mark" aria-hidden="true"><span /></span>
-          <span>Karachi<span>Electronics</span></span>
+        <a className="brand" href="#top" onClick={close} aria-label={`${SITE.name} – home`}>
+          <span className="brand-mark" aria-hidden="true">☀</span>
+          <span>Rashid<span> Solar</span></span>
         </a>
-
         <nav id="primary-nav" className={menuOpen ? 'nav open' : 'nav'} aria-label="Primary">
-          {navItems.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className={active === id ? 'active' : undefined} aria-current={active === id ? 'true' : undefined} onClick={closeMenu}>{label}</a>
+          {t.nav.map(([id, label]) => (
+            <a key={id} href={`#${id}`} className={active === id ? 'active' : undefined} aria-current={active === id ? 'true' : undefined} onClick={close}>{label}</a>
           ))}
         </nav>
-
         <div className="header-actions">
-          <button type="button" className="icon-button search-button" aria-label="Search products" aria-expanded={searchOpen} onClick={() => setSearchOpen((v) => !v)}>
-            <Icon>⌕</Icon>
-          </button>
-          <a className="icon-button" href={wa('Hi, I would like to enquire about my order.')} target="_blank" rel="noopener noreferrer" aria-label={`Order on WhatsApp${cartCount ? `, ${cartCount} items in bag` : ''}`}>
-            <Icon>♧</Icon>
-            {cartCount > 0 && <span className="cart-count" aria-hidden="true">{cartCount}</span>}
-          </a>
-          <button type="button" className="menu-button" aria-label="Toggle menu" aria-expanded={menuOpen} aria-controls="primary-nav" onClick={() => setMenuOpen((v) => !v)}>
-            <span /><span />
-          </button>
+          <button type="button" className="lang-button" onClick={() => setLang(lang === 'en' ? 'ur' : 'en')} lang={lang === 'en' ? 'ur' : 'en'}>{t.switch}</button>
+          <a className="call-button" href={`tel:+${SITE.whatsapp}`}>{t.call}</a>
+          <button type="button" className="menu-button" aria-label="Toggle menu" aria-expanded={menuOpen} aria-controls="primary-nav" onClick={() => setMenuOpen((v) => !v)}><span /><span /></button>
         </div>
-
-        {searchOpen && (
-          <div className="search-panel" role="search">
-            <Icon>⌕</Icon>
-            <label htmlFor="site-search">Search products</label>
-            <input id="site-search" type="search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products..." />
-            <button type="button" onClick={() => { setQuery(''); setSearchOpen(false) }}>Close</button>
-          </div>
-        )}
       </header>
 
       <main id="main">
-        <section className="hero" id="shop" aria-labelledby="hero-title">
+        <section className="hero" id="top" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow"><span /> Karachi's trusted tech store</p>
-            <h1 id="hero-title">Upgrade your world.</h1>
-            <p className="hero-description">Premium devices, genuine accessories and expert care — all under one roof.</p>
+            <p className="eyebrow"><span /> {t.eyebrow}</p>
+            <h1 id="hero-title">{t.h1}</h1>
+            <p className="hero-description">{t.lead}</p>
             <div className="hero-actions">
-              <a className="primary-button" href="#featured">Explore collection <span aria-hidden="true">→</span></a>
-              <a className="text-button" href="#services">Book a service <span aria-hidden="true">↗</span></a>
+              <a className="primary-button" href={wa('Hi, I need a quote.')} target="_blank" rel="noopener noreferrer">{t.cta1} <span aria-hidden="true">→</span></a>
+              <a className="text-button" href="#services">{t.cta2} <span aria-hidden="true">↓</span></a>
             </div>
             <div className="hero-stats">
-              <div><strong>10+</strong><span>Years in Karachi</span></div>
-              <div><strong>24h</strong><span>Repair turnaround</span></div>
-              <div><strong>100%</strong><span>Genuine products</span></div>
+              {t.stats.map(([a, b]) => <div key={b}><strong>{a}</strong><span>{b}</span></div>)}
             </div>
           </div>
-
-          <div className="hero-visual" role="img" aria-label="Illustration of premium headphones and a smartwatch">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="product-glow" />
-            <div className="headphone">
-              <div className="headband" />
-              <div className="earcup left"><span /></div>
-              <div className="earcup right"><span /></div>
-            </div>
-            <div className="floating-watch"><div className="watch-face"><span>10:09</span><i /></div></div>
-            <div className="floating-card"><span aria-hidden="true">✦</span><div><strong>New arrival</strong><small>Studio Collection</small></div></div>
+          <div className="hero-visual" role="img" aria-label={t.alt}>
+            <svg viewBox="0 0 400 400" aria-hidden="true">
+              <circle cx="300" cy="90" r="46" fill="#f5b301" />
+              <g stroke="#f5b301" strokeWidth="5" strokeLinecap="round">
+                {Array.from({ length: 12 }).map((_, i) => { const a = (i * Math.PI) / 6; return <line key={i} x1={300 + Math.cos(a) * 62} y1={90 + Math.sin(a) * 62} x2={300 + Math.cos(a) * 82} y2={90 + Math.sin(a) * 82} /> })}
+              </g>
+              <g transform="translate(60 170) skewX(-12)">
+                <rect width="250" height="150" rx="8" fill="#16335b" stroke="#cfd8e3" strokeWidth="6" />
+                {[1, 2, 3, 4].map((i) => <line key={'v' + i} x1={i * 50} y1="0" x2={i * 50} y2="150" stroke="#cfd8e3" strokeWidth="2" />)}
+                {[1, 2].map((i) => <line key={'h' + i} x1="0" y1={i * 50} x2="250" y2={i * 50} stroke="#cfd8e3" strokeWidth="2" />)}
+                <rect width="250" height="150" rx="8" fill="url(#shine)" />
+              </g>
+              <rect x="170" y="318" width="16" height="50" fill="#8aa0b8" /><rect x="130" y="366" width="96" height="10" rx="5" fill="#8aa0b8" />
+              <defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+            </svg>
           </div>
         </section>
 
-        <section className="categories" id="categories" aria-labelledby="cat-title">
-          <div className="section-heading">
-            <div><p className="eyebrow"><span /> Shop by category</p><h2 id="cat-title">Find your next upgrade</h2></div>
-            <a href="#featured" onClick={() => setCategory('All')}>View all <span aria-hidden="true">→</span></a>
-          </div>
-          <div className="category-grid">
-            {categories.map((c) => (
-              <button type="button" key={c.name} className={category === c.name ? 'category-card selected' : 'category-card'} onClick={() => pickCategory(c.name)} aria-label={`Shop ${c.name}, ${c.count}`}>
-                <div className={`category-art ${c.tone}`}><span aria-hidden="true">{c.icon}</span></div>
-                <div className="category-info"><div><h3>{c.name}</h3><p>{c.count}</p></div><span className="arrow" aria-hidden="true">→</span></div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="featured" id="featured" aria-labelledby="feat-title">
-          <div className="section-heading">
-            <div><p className="eyebrow"><span /> Editor's picks</p><h2 id="feat-title">Trending this week</h2></div>
-          </div>
-          <div className="filter-row" role="group" aria-label="Filter products by category">
-            {['All', ...categories.map((c) => c.name)].map((name) => (
-              <button type="button" key={name} className="chip" aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>
-            ))}
-          </div>
-          <div className="product-grid">
-            {filteredProducts.map((p) => (
-              <article className="product-card" key={p.name}>
-                <div className={`product-art ${p.tone}`}>
-                  <span className="product-badge">{p.badge}</span>
-                  <div className="device-icon" aria-hidden="true">{p.icon}</div>
-                </div>
-                <div className="product-info">
-                  <div><h3>{p.name}</h3><p>{p.detail}</p></div>
-                  <div className="product-bottom">
-                    <strong>{p.price}</strong>
-                    <a className="order-link" href={wa(`Hi, I'm interested in the ${p.name} (${p.price}).`)} target="_blank" rel="noopener noreferrer">Order</a>
-                    <button type="button" onClick={() => setCartCount((n) => n + 1)} aria-label={`Add ${p.name} to bag`}>+</button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-          {filteredProducts.length === 0 && (
-            <p className="empty-state" role="status">No products match your search. <button type="button" className="chip" onClick={() => { setQuery(''); setCategory('All') }}>Clear filters</button></p>
-          )}
-        </section>
-
-        <section className="services" id="services" aria-labelledby="svc-title">
-          <div className="service-intro">
-            <p className="eyebrow light"><span /> Expert care</p>
-            <h2 id="svc-title">We keep your tech<br />running at its best.</h2>
-            <p>Certified technicians, transparent pricing and genuine replacement parts.</p>
-            <a href={wa('Hi, I would like to book a repair.')} target="_blank" rel="noopener noreferrer">Book a repair <span aria-hidden="true">↗</span></a>
-          </div>
-          <div className="service-list">
-            {services.map(([number, title, text]) => (
-              <article key={number}>
-                <span>{number}</span>
-                <div><h3>{title}</h3><p>{text}</p></div>
-                <a href={wa(`Hi, I would like to know more about your ${title.toLowerCase()} service.`)} target="_blank" rel="noopener noreferrer" aria-label={`Ask about ${title} on WhatsApp`}>→</a>
+        <section className="section" id="services" aria-labelledby="svc-title">
+          <p className="eyebrow dark"><span /> {t.svcEyebrow}</p>
+          <h2 id="svc-title">{t.svcTitle}</h2>
+          <div className="service-grid">
+            {t.services.map(([title, text, msg], i) => (
+              <article className="service-card" key={title}>
+                <div className="service-icon" aria-hidden="true">{icons[i]}</div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <a href={wa(msg)} target="_blank" rel="noopener noreferrer">{t.svcCta} <span aria-hidden="true">→</span></a>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="about" id="about" aria-labelledby="about-title">
-          <div>
-            <p className="eyebrow"><span /> About us</p>
-            <h2 id="about-title">Technology made simple.</h2>
-            <p>Karachi Electronics has been serving customers across Karachi since 2016 with genuine smartphones, laptops, audio and smart devices, backed by an in-house repair team.</p>
-            <p>Every product comes with manufacturer warranty, and every repair is quoted transparently before work begins.</p>
-          </div>
-          <ul>
-            <li><strong>Genuine products</strong><span>Sourced from authorised distributors with warranty.</span></li>
-            <li><strong>Certified technicians</strong><span>Phone and laptop repairs with quality parts.</span></li>
-            <li><strong>Same-day delivery</strong><span>Fast delivery across central Karachi.</span></li>
-          </ul>
+        <section className="section dark-band" id="process" aria-labelledby="proc-title">
+          <p className="eyebrow"><span /> {t.procEyebrow}</p>
+          <h2 id="proc-title">{t.procTitle}</h2>
+          <ol className="steps">
+            {t.steps.map(([h, p], i) => <li key={h}><span>{i + 1}</span><h3>{h}</h3><p>{p}</p></li>)}
+          </ol>
         </section>
 
-        <section className="contact" id="contact" aria-labelledby="contact-title">
-          <p className="eyebrow"><span /> Get in touch</p>
-          <h2 id="contact-title">Visit or contact us</h2>
+        <section className="section" aria-labelledby="why-title">
+          <h2 id="why-title">{t.whyTitle}</h2>
+          <div className="why-grid">
+            {t.why.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}
+          </div>
+        </section>
+
+        <section className="section areas" id="areas" aria-labelledby="areas-title">
+          <p className="eyebrow dark"><span /> {t.areasEyebrow}</p>
+          <h2 id="areas-title">{t.areasTitle}</h2>
+          <p className="areas-text">{t.areasText}</p>
+          <ul className="area-list">{t.areas.map((a) => <li key={a}>{a}</li>)}</ul>
+          <p className="areas-note">{t.areasNote}</p>
+        </section>
+
+        <section className="section faq" id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">{t.faqTitle}</h2>
+          {t.faq.map(([q, a]) => (
+            <details key={q}><summary>{q}</summary><p>{a}</p></details>
+          ))}
+        </section>
+
+        <section className="section" id="contact" aria-labelledby="contact-title">
+          <p className="eyebrow dark"><span /> {t.contactEyebrow}</p>
+          <h2 id="contact-title">{t.contactTitle}</h2>
           <div className="contact-grid">
-            <div><h3>WhatsApp &amp; phone</h3><p><a href={wa('Hi!')} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a><br /><a href={`tel:+${SITE.whatsapp}`}>{SITE.phoneDisplay}</a></p></div>
-            <div><h3>Email</h3><p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p></div>
-            <div><h3>Location &amp; hours</h3><p>{SITE.address}<br />{SITE.hours}</p></div>
+            <div><h3>{t.addrH}</h3><p>{t.addr}</p><a href={SITE.mapUrl} target="_blank" rel="noopener noreferrer">{t.map} ↗</a></div>
+            <div><h3>{t.phoneH}</h3><p><a href={`tel:+${SITE.whatsapp}`} dir="ltr">{SITE.phoneDisplay}</a></p><a href={wa('Hi!')} target="_blank" rel="noopener noreferrer">{t.whatsapp} ↗</a></div>
+            <div><h3>{t.emailH}</h3><p><a href={`mailto:${SITE.email}`} dir="ltr">{SITE.email}</a></p></div>
           </div>
         </section>
       </main>
 
       <footer>
-        <a className="footer-brand" href="#shop" aria-label={`${SITE.name} – back to top`}><span className="brand-mark" aria-hidden="true"><span /></span><strong>Karachi<span>Electronics</span></strong></a>
-        <nav aria-label="Footer">
-          {navItems.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
-        </nav>
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-        <p className="copyright">© {new Date().getFullYear()} {SITE.name}. All rights reserved. Serving Karachi since 2016.</p>
+        <a className="footer-brand" href="#top"><span className="brand-mark" aria-hidden="true">☀</span><strong>{SITE.name}</strong></a>
+        <nav aria-label="Footer">{t.nav.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+        <p className="copyright">© {new Date().getFullYear()} {SITE.name}, Mauripur, Karachi. {t.rights}</p>
       </footer>
+
+      <a className="float-wa" href={wa('Hi!')} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}>{t.floating}</a>
     </div>
   )
 }
