@@ -1,183 +1,353 @@
-export const STORAGE_KEY = 'rashid_solar_cms_v2'
-export const ADMIN_PASS_KEY = 'rashid_solar_admin_pass_v1'
-export const DEFAULT_PASSCODE = 'rashid8819'
-
-export const BG_IMAGES = {
-  solar: '/images/bg-solar.jpg',
-  ac: '/images/bg-ac.jpg',
-  fridge: '/images/bg-fridge.jpg',
-}
-
-export const DEFAULT_CONFIG = {
-  site: {
-    name: 'Rashid Solar',
-    owner: 'Muhammad Rashid',
-    whatsapp: '923008868819',
-    phoneDisplay: '+92 300 8868819',
-    easypaisa: '03008868819',
-    meezanBank: '99840112278250',
-    email: 'Muhammad.Rashid@gmail.com',
-    addressEn: 'Musharaf Colony, Hawks Bay Road, Mauripur, Karachi',
-    addressUr: 'مشرف کالونی، ہاکس بے روڈ، مواری پور، کراچی',
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Musharaf+Colony+Hawks+Bay+Road+Mauripur+Karachi',
+export const HOW_IT_WORKS_STEPS = [
+  {
+    id: '01',
+    pill: 'ANALYZE',
+    title: 'DETAILED ROOF & LOAD ANALYSIS',
+    description:
+      'We analyze your roof data via satellites to construct an accurate 3d solar model.',
+    sideNote:
+      'Analyzing architecture and roof angles to develop your custom power system.',
+    image: '/images/configurator-villa.jpg',
   },
-  hero: {
-    h1En: 'Solar, AC & Refrigerator Specialists in Karachi.',
-    h1Ur: 'کراچی میں سولر، اے سی اور فریج کی ماہر سروس۔',
-    leadEn:
-      'Complete solar installation, hybrid inverter repair, panel washing, split & window AC servicing, and refrigerator repair at your doorstep — personally supervised by Muhammad Rashid.',
-    leadUr:
-      'مکمل سولر انسٹالیشن، ہائبرڈ انورٹر ریپئرنگ، پینل واش، اسپلٹ اور ونڈو اے سی سروس، اور ریفریجریٹر کی مرمت آپ کے دروازے پر — محمد راشد کی براہِ راست نگرانی میں۔',
+  {
+    id: '02',
+    pill: 'DESIGN',
+    title: 'TAILORED ARCHITECTURE',
+    description:
+      'Engineering smart grids with optimal placement and advanced battery storage for maximum ROI.',
+    sideNote:
+      'Structuring Tier 1 inverter topology and hybrid storage capacity around peak loads.',
+    image: '/images/bg-solar.jpg',
   },
-  services: [
+  {
+    id: '03',
+    pill: 'INSTALL',
+    title: 'TURNKEY DEPLOYMENT',
+    description:
+      'Certified engineers mount, wire, and commission your solar infrastructure with zero operational downtime.',
+    sideNote:
+      'Rapid on-site mechanical mounting, DC/AC protection, and smart telemetry setup.',
+    image: '/images/brands-huawei-house.jpg',
+  },
+  {
+    id: '04',
+    pill: 'OPTIMIZE',
+    title: 'AUTONOMOUS MONITORING',
+    description:
+      'Continuous AI-assisted load balancing and remote diagnostics keep your energy asset at peak efficiency.',
+    sideNote:
+      '24/7 grid telemetry, seasonal yield tuning, and proactive maintenance alerts.',
+    image: '/images/hero-solar.jpg',
+  },
+]
+
+export const CONFIGURATOR_STEPS = [
+  {
+    step: '01',
+    label: 'Goal',
+    prompt: 'SELECT THE PRIMARY OBJECTIVE OF YOUR FUTURE SOLAR ASSET.',
+    key: 'goal',
+    options: [
+      {
+        id: 'consumption',
+        title: 'CONSUMPTION',
+        subtitle: 'Own commercial autonomy.',
+        multiplier: 1.0,
+      },
+      {
+        id: 'monetization',
+        title: 'MONETIZATION',
+        subtitle: 'Grid energy distribution.',
+        multiplier: 1.25,
+      },
+    ],
+  },
+  {
+    step: '02',
+    label: 'Property',
+    prompt: 'CHOOSE YOUR PROPERTY TYPE FOR INFRASTRUCTURE SIZING.',
+    key: 'property',
+    options: [
+      {
+        id: 'residential',
+        title: 'PRIVATE RESIDENCE',
+        subtitle: 'Villas, townhouses & private estates.',
+        basePrice: 4200,
+      },
+      {
+        id: 'commercial',
+        title: 'COMMERCIAL FACILITY',
+        subtitle: 'Offices, warehouses & retail hubs.',
+        basePrice: 9800,
+      },
+    ],
+  },
+  {
+    step: '03',
+    label: 'Roof',
+    prompt: 'SPECIFY YOUR ROOF ARCHITECTURE & MOUNTING SURFACE.',
+    key: 'roof',
+    options: [
+      {
+        id: 'flat',
+        title: 'FLAT CONCRETE ROOF',
+        subtitle: 'Ballasted aerodynamic tilt frames.',
+        roofFactor: 1.0,
+      },
+      {
+        id: 'pitched',
+        title: 'PITCHED / METAL ROOF',
+        subtitle: 'Flush rail-mounted Tier 1 array.',
+        roofFactor: 0.95,
+      },
+    ],
+  },
+  {
+    step: '04',
+    label: 'Consumption',
+    prompt: 'ESTIMATE YOUR MONTHLY ELECTRICITY CONSUMPTION.',
+    key: 'consumption',
+    options: [
+      {
+        id: 'standard',
+        title: 'UP TO 800 KWH / MO',
+        subtitle: 'Ideal for 5–8 kW hybrid systems.',
+        kw: 6,
+      },
+      {
+        id: 'high',
+        title: '1,500+ KWH / MO',
+        subtitle: 'Ideal for 12–30 kW commercial arrays.',
+        kw: 15,
+      },
+    ],
+  },
+  {
+    step: '05',
+    label: 'Details',
+    prompt: 'SELECT BATTERY BACKUP & SMART AUTOMATION LEVEL.',
+    key: 'storage',
+    options: [
+      {
+        id: 'single',
+        title: 'SINGLE BATTERY BANK',
+        subtitle: 'Essential night-time & outage backup.',
+        storageCost: 1400,
+      },
+      {
+        id: 'double',
+        title: 'DUAL SMART STORAGE',
+        subtitle: 'Full autonomy with automatic load shifting.',
+        storageCost: 3200,
+      },
+    ],
+  },
+  {
+    step: '06',
+    label: 'Estimate',
+    prompt: 'YOUR TAILORED SOLAR INFRASTRUCTURE ESTIMATE IS READY.',
+    key: 'estimate',
+    options: [],
+  },
+]
+
+export const SYSTEM_CATEGORIES = [
+  { id: 'residential', label: 'RESIDENTIAL' },
+  { id: 'commercial', label: 'COMMERCIAL' },
+  { id: 'backup', label: 'BACKUP SYSTEMS' },
+]
+
+export const SYSTEMS_CATALOG = {
+  residential: [
     {
-      id: 'solar-install',
-      cat: 'solar',
-      icon: '☀',
-      tagEn: 'Solar',
-      tagUr: 'سولر',
-      titleEn: 'Solar Installation',
-      titleUr: 'سولر انسٹالیشن',
-      textEn:
-        'Complete solar system design and installation for homes, shops and offices — panels, heavy-duty structure, DC/AC wiring and inverter setup.',
-      textUr:
-        'گھروں، دکانوں اور دفاتر کے لیے مکمل سولر سسٹم ڈیزائننگ اور انسٹالیشن — پینلز، مضبوط اسٹرکچر، وائرنگ اور انورٹر سیٹ اپ۔',
-      msgEn: 'Hi Rashid, I want a solar installation quote.',
-      msgUr: 'السلام علیکم راشد بھائی، مجھے سولر انسٹالیشن کی کوٹیشن چاہیے۔',
+      id: 'aero-base',
+      name: 'AERO BASE',
+      price: 'From $4,200',
+      specs: 'Panels / Single Battery / Installation',
+      image: '/images/product-aero-base.jpg',
     },
     {
-      id: 'inverter-repair',
-      cat: 'solar',
-      icon: '⚡',
-      tagEn: 'Inverter',
-      tagUr: 'انورٹر',
-      titleEn: 'Inverter Repair & Setup',
-      titleUr: 'انورٹر ریپئرنگ اور سیٹ اپ',
-      textEn:
-        'Hybrid & solar inverter fault finding, board repair, replacement and new installation with proper battery and load matching.',
-      textUr:
-        'ہائبرڈ اور سولر انورٹر کی خرابی کی تشخیص، مرمت، تبدیلی اور بیٹری و لوڈ کے مطابق نیا سیٹ اپ۔',
-      msgEn: 'Hi Rashid, I need inverter repair or installation.',
-      msgUr: 'السلام علیکم راشد بھائی، مجھے انورٹر کی ریپئرنگ یا انسٹالیشن چاہیے۔',
+      id: 'aero-smart',
+      name: 'AERO SMART',
+      price: 'From $7,800',
+      specs: 'Panels / Battery / Smart Tech',
+      image: '/images/product-aero-smart.jpg',
     },
     {
-      id: 'panel-wash',
-      cat: 'solar',
-      icon: '✦',
-      tagEn: 'Maintenance',
-      tagUr: 'صفائی',
-      titleEn: 'Solar Panel Wash',
-      titleUr: 'سولر پینل واش',
-      textEn:
-        'Professional soft-brush panel cleaning to remove coastal dust and grime so your solar array produces peak output every day.',
-      textUr:
-        'سمندری ہوا اور مٹی صاف کرنے کے لیے پروفیشنل صفائی تاکہ آپ کا سولر سسٹم روزانہ بہترین بجلی بنائے۔',
-      msgEn: 'Hi Rashid, I want to book solar panel washing.',
-      msgUr: 'السلام علیکم راشد بھائی، مجھے سولر پینل واش بُک کرنا ہے۔',
-    },
-    {
-      id: 'solar-repair',
-      cat: 'solar',
-      icon: '⚙',
-      tagEn: 'Diagnostics',
-      tagUr: 'مرمت',
-      titleEn: 'Solar System Repair',
-      titleUr: 'سولر سسٹم کی مرمت',
-      textEn:
-        'Troubleshooting low voltage output, MC4 connectors, breakers, charge controllers and wiring faults safely.',
-      textUr:
-        'کم پیداوار، کنیکٹرز، بریکر، چارج کنٹرولر اور وائرنگ کے مسائل کا محفوظ اور پائیدار حل۔',
-      msgEn: 'Hi Rashid, my solar system needs repair.',
-      msgUr: 'السلام علیکم راشد بھائی، میرے سولر سسٹم کی مرمت کرانی ہے۔',
-    },
-    {
-      id: 'ac-service',
-      cat: 'ac',
-      icon: '❄',
-      tagEn: 'Cooling • AC',
-      tagUr: 'کولنگ • اے سی',
-      titleEn: 'AC Repair, Gas & Service',
-      titleUr: 'اے سی ریپئرنگ، گیس اور سروس',
-      textEn:
-        'Master pressure wash servicing, R22/R410A/R32 gas charging, compressor & kit repair for inverter, split and window ACs.',
-      textUr:
-        'اسپلٹ، انورٹر اور ونڈو اے سی کی ماسٹر سروس، R22/R410A/R32 گیس فلنگ، کٹ اور کمپریسر کی مرمت۔',
-      msgEn: 'Hi Rashid, I need AC repair or gas service.',
-      msgUr: 'السلام علیکم راشد بھائی، مجھے اے سی سروس یا گیس فلنگ چاہیے۔',
-    },
-    {
-      id: 'fridge-repair',
-      cat: 'fridge',
-      icon: '🧊',
-      tagEn: 'Refrigeration',
-      tagUr: 'ریفریجریشن',
-      titleEn: 'Refrigerator & Freezer Repair',
-      titleUr: 'فریج اور ڈیپ فریزر ریپئرنگ',
-      textEn:
-        'Doorstep diagnostics, compressor replacement, gas refilling, thermostat & inverter board repair for fridges and deep freezers.',
-      textUr:
-        'گھر بیٹھے فریج اور ڈیپ فریزر کی چیکنگ، کمپریسر کی تبدیلی، گیس چارجنگ، تھرموسٹیٹ اور انورٹر کارڈ کی مرمت۔',
-      msgEn: 'Hi Rashid, I need refrigerator or deep freezer repair.',
-      msgUr: 'السلام علیکم راشد بھائی، مجھے فریج یا ڈیپ فریزر کی مرمت کرانی ہے۔',
+      id: 'aero-pro',
+      name: 'AERO PRO',
+      price: 'From $11,500',
+      specs: 'Panels / Double Battery / Warranty',
+      image: '/images/product-aero-pro.jpg',
     },
   ],
-  records: [
+  commercial: [
     {
-      id: 'job-101',
-      customer: 'Tariq Mahmood',
-      phone: '0321-2459810',
-      area: 'Mauripur',
-      service: 'Solar Installation',
-      amount: '45,000',
-      status: 'Completed',
-      notes: '5kW Hybrid inverter + 8 panels wiring check',
-      date: '2026-12-02',
+      id: 'aero-grid-30',
+      name: 'AERO GRID 30',
+      price: 'From $18,900',
+      specs: '30kW Array / 3-Phase Inverter / SCADA',
+      image: '/images/product-aero-smart.jpg',
     },
     {
-      id: 'job-102',
-      customer: 'Salman Khan',
-      phone: '0300-9214450',
-      area: 'Keamari',
-      service: 'AC Repair, Gas & Service',
-      amount: '6,500',
-      status: 'In Progress',
-      notes: '1.5 Ton Inverter AC R410A gas top-up & master wash',
-      date: '2026-12-03',
+      id: 'aero-enterprise-50',
+      name: 'AERO ENTERPRISE 50',
+      price: 'From $31,400',
+      specs: '50kW Array / Dual Storage / Grid Sync',
+      image: '/images/product-aero-pro.jpg',
     },
     {
-      id: 'job-103',
-      customer: 'Imran Qureshi',
-      phone: '0333-3108844',
-      area: 'Hawks Bay Road',
-      service: 'Refrigerator & Freezer Repair',
-      amount: '4,800',
-      status: 'Pending',
-      notes: 'Deep freezer thermostat & relay inspection',
-      date: '2026-12-03',
+      id: 'aero-industrial-100',
+      name: 'AERO INDUSTRIAL 100',
+      price: 'From $58,000',
+      specs: '100kW Turnkey / Telemetry / 25-Yr Warranty',
+      image: '/images/product-aero-base.jpg',
+    },
+  ],
+  backup: [
+    {
+      id: 'aero-vault-5',
+      name: 'AERO VAULT 5',
+      price: 'From $3,100',
+      specs: '5kWh LiFePO4 / Instant UPS Switch',
+      image: '/images/product-aero-base.jpg',
+    },
+    {
+      id: 'aero-vault-10',
+      name: 'AERO VAULT 10',
+      price: 'From $5,900',
+      specs: '10kWh Modular / Smart App Control',
+      image: '/images/product-aero-smart.jpg',
+    },
+    {
+      id: 'aero-vault-20',
+      name: 'AERO VAULT 20',
+      price: 'From $9,800',
+      specs: '20kWh Commercial / Parallel Ready',
+      image: '/images/product-aero-pro.jpg',
     },
   ],
 }
 
-export function loadCmsConfig() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return DEFAULT_CONFIG
-    const parsed = JSON.parse(raw)
-    return {
-      site: { ...DEFAULT_CONFIG.site, ...(parsed.site || {}) },
-      hero: { ...DEFAULT_CONFIG.hero, ...(parsed.hero || {}) },
-      services: Array.isArray(parsed.services) && parsed.services.length > 0 ? parsed.services : DEFAULT_CONFIG.services,
-      records: Array.isArray(parsed.records) ? parsed.records : DEFAULT_CONFIG.records,
-    }
-  } catch {
-    return DEFAULT_CONFIG
-  }
-}
+export const GLOBAL_BRANDS = [
+  {
+    id: 'longi',
+    name: 'LONGI SOLAR',
+    project: 'AERO INFRASTRUCTURE / PROJECT 01',
+    location: 'LOCATION: BUCHA, KYIV REGION',
+    efficiency: 'EST. EFFICIENCY: 95.4%',
+    image: '/images/configurator-villa.jpg',
+  },
+  {
+    id: 'jinko',
+    name: 'JINKO SOLAR',
+    project: 'AERO INFRASTRUCTURE / PROJECT 02',
+    location: 'LOCATION: IRPIN, KYIV REGION',
+    efficiency: 'EST. EFFICIENCY: 95.8%',
+    image: 'https://images.unsplash.com/photo-1730807908064-c087959dd52c?auto=format&fit=crop&w=1400&q=80',
+  },
+  {
+    id: 'huawei',
+    name: 'HUAWEI',
+    project: 'AERO INFRASTRUCTURE / PROJECT 04',
+    location: 'LOCATION: KOZYN, KYIV REGION',
+    efficiency: 'EST. EFFICIENCY: 96.2%',
+    image: '/images/brands-huawei-house.jpg',
+  },
+  {
+    id: 'fronius',
+    name: 'FRONIUS',
+    project: 'AERO INFRASTRUCTURE / PROJECT 06',
+    location: 'LOCATION: LVIV TECH PARK',
+    efficiency: 'EST. EFFICIENCY: 96.7%',
+    image: '/images/bg-solar.jpg',
+  },
+  {
+    id: 'deye',
+    name: 'DEYE',
+    project: 'AERO INFRASTRUCTURE / PROJECT 09',
+    location: 'LOCATION: VYSHHOROD, KYIV REGION',
+    efficiency: 'EST. EFFICIENCY: 95.9%',
+    image: 'https://images.unsplash.com/photo-1769697265831-02425ab88a11?auto=format&fit=crop&w=1400&q=80',
+  },
+]
 
-export function saveCmsConfig(data) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-  } catch {
-    // ignore storage quota errors
-  }
-}
+export const CLIENT_STORIES = [
+  {
+    id: 1,
+    image: '/images/brands-huawei-house.jpg',
+    quote:
+      'Our monthly electricity bill dropped to zero. The automation system manages loads perfectly, even on cloudy days.',
+    author: 'MARK Z., RESIDENTIAL OBJECT, KOZYN',
+  },
+  {
+    id: 2,
+    image: 'https://images.unsplash.com/photo-1769697265831-02425ab88a11?auto=format&fit=crop&w=900&q=80',
+    quote:
+      'We needed complete energy independence for our office infrastructure. The system switches to batteries during outages without a single glitch.',
+    author: 'HELEN M., TECH ENTERPRISE, KYIV',
+  },
+  {
+    id: 3,
+    image: 'https://images.unsplash.com/photo-1730807908064-c087959dd52c?auto=format&fit=crop&w=900&q=80',
+    quote:
+      'The investment is paying off even faster than we initially calculated. Outstanding engineering quality and post-warranty support.',
+    author: 'DAVID L., PRIVATE HOUSE, HORENYCHI',
+  },
+  {
+    id: 4,
+    image: '/images/bg-solar.jpg',
+    quote:
+      'The transition to solar was seamless. Aero Solar handled all municipal permissions and grid connection, allowing our business to stay 100% operational during setup.',
+    author: 'ALEXANDER B., LOGISTICS HUB, INDUSTRIAL ZONE',
+  },
+  {
+    id: 5,
+    image: '/images/configurator-villa.jpg',
+    quote:
+      'We chose a hybrid system for maximum winter resilience. Even during heavy snowstorms, the smart inverter balances the load perfectly between batteries and the grid.',
+    author: 'SOPHIA K., ECO TOWNHOUSE, VYSHHOROD',
+  },
+  {
+    id: 6,
+    image: '/images/hero-solar.jpg',
+    quote:
+      'Unmatched post-warranty support. When we needed to expand our panel array a year later, the engineering team updated the entire infrastructure in just two days.',
+    author: 'ROBERT M., PRIVATE VILLA, PLYUTY',
+  },
+]
+
+export const FAQ_ITEMS = [
+  {
+    q: 'HOW DOES THE SYSTEM PERFORM DURING WINTER OR CLOUDY DAYS?',
+    a: 'Even on cloudy or snowy days, tier 1 panels absorb diffuse light, generating up to 20-25% of their capacity, and hybrid systems balance the load.',
+  },
+  {
+    q: 'WHAT IS THE ACTUAL LIFESPAN OF THE PANELS AND INVERTERS?',
+    a: 'Tier 1 monocrystalline panels are rated for 25–30 years of linear power output, while smart hybrid inverters and LiFePO4 battery banks operate reliably for 12–15+ years.',
+  },
+  {
+    q: 'DO YOU ASSIST WITH THE "GREEN TARIFF" AND LEGAL DOCUMENTATION?',
+    a: 'Yes. Our legal and engineering department handles grid interconnection applications, net-metering/green tariff registration, and technical compliance end-to-end.',
+  },
+  {
+    q: 'WHAT DOES THE OFFICIAL TIER 1 WARRANTY COVER?',
+    a: 'It covers full hardware replacement, 10+ years of workmanship and installation warranty, and 25-year performance output guarantees directly backed by manufacturers.',
+  },
+  {
+    q: 'HOW LONG DOES THE FULL ON-SITE ENGINEERING INSTALLATION TAKE?',
+    a: 'Residential installations are typically completed in 2 to 4 days. Commercial rooftop deployments take 1 to 3 weeks depending on array capacity and transformer integration.',
+  },
+  {
+    q: 'CAN WE EXPAND THE PANEL ARRAY AND BATTERY CAPACITY LATER?',
+    a: 'All Aero Solar systems are designed with modular DC/AC bus architecture, allowing you to add extra battery banks or solar strings without replacing your core inverter.',
+  },
+  {
+    q: 'HOW DO YOU INTEGRATE BACKUP SYSTEMS WITH SMART HOME TECHNOLOGIES?',
+    a: 'Our inverters expose real-time telemetry via mobile apps and Modbus/MQTT APIs, enabling automated load shedding for HVAC, EV chargers, and heat pumps.',
+  },
+  {
+    q: 'WHAT IS YOUR APPROACH TO ECO-FRIENDLY POWER GRID AUTOMATION?',
+    a: 'We prioritize peak-shaving algorithms, zero-export safety relays when required, and recyclable LiFePO4 storage chemistry to maximize clean self-consumption.',
+  },
+]
