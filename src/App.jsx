@@ -1,245 +1,1318 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 const SITE = {
   name: 'Rashid Solar',
+  owner: 'Muhammad Rashid',
   whatsapp: '923008868819',
   phoneDisplay: '+92 300 8868819',
-  email: 'info@rashidsolar.pk',
+  email: 'Muhammad.Rashid@gmail.com',
   mapUrl: 'https://www.google.com/maps/search/?api=1&query=Musharaf+Colony+Hawks+Bay+Road+Mauripur+Karachi',
 }
+
+const BG_IMAGES = {
+  solar: '/images/bg-solar.jpg',
+  ac: '/images/bg-ac.jpg',
+  fridge: '/images/bg-fridge.jpg',
+}
+
 const wa = (text) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`
+const mail = (subject, body) =>
+  `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+
+const APPLIANCES = [
+  { id: 'fans', watts: 80, defaultQty: 4, en: 'Ceiling Fans', ur: 'سیلنگ فین', icon: '🌀' },
+  { id: 'lights', watts: 15, defaultQty: 8, en: 'LED Lights', ur: 'ایل ای ڈی لائٹس', icon: '💡' },
+  { id: 'fridge', watts: 220, defaultQty: 1, en: 'Refrigerator / Freezer', ur: 'فریج / ڈیپ فریزر', icon: '🧊' },
+  { id: 'ac', watts: 1500, defaultQty: 1, en: '1.5 Ton Inverter AC', ur: '1.5 ٹن انورٹر اے سی', icon: '❄' },
+  { id: 'motor', watts: 750, defaultQty: 0, en: 'Water Pump / Motor', ur: 'واٹر پمپ / موٹر', icon: '💧' },
+  { id: 'tv', watts: 120, defaultQty: 1, en: 'TV, Wi-Fi & Chargers', ur: 'ٹی وی، وائی فائی اور چارجر', icon: '📺' },
+]
+
+const PRESETS = [
+  { id: 'small', en: 'Small Home (2kW)', ur: 'چھوٹا گھر (2kW)', qty: { fans: 3, lights: 6, fridge: 1, ac: 0, motor: 0, tv: 1 } },
+  { id: 'medium', en: 'Home + 1 AC (5kW)', ur: 'گھر + 1 اے سی (5kW)', qty: { fans: 4, lights: 8, fridge: 1, ac: 1, motor: 0, tv: 1 } },
+  { id: 'large', en: 'Home + 2 ACs (8kW)', ur: 'گھر + 2 اے سی (8kW)', qty: { fans: 6, lights: 12, fridge: 1, ac: 2, motor: 1, tv: 2 } },
+]
 
 const T = {
   en: {
-    dir: 'ltr', switch: 'اردو',
-    nav: [['services', 'Services'], ['process', 'How it works'], ['areas', 'Areas'], ['faq', 'FAQ'], ['contact', 'Contact']],
-    call: 'Call now', whatsapp: 'WhatsApp us',
-    eyebrow: 'Mauripur, Hawks Bay Road, Karachi',
-    h1: 'Solar, Inverter & AC experts in Karachi.',
-    lead: 'Solar installation, solar panel washing, inverter repair and AC repair at your doorstep — honest advice, quality work and quick response.',
-    cta1: 'Get free quote on WhatsApp', cta2: 'See our services',
-    stats: [['5', 'Core services'], ['Home & shop', 'Residential & commercial'], ['WhatsApp', 'Quick quotes']],
-    svcEyebrow: 'What we do', svcTitle: 'Our services', svcCta: 'Ask on WhatsApp',
-    services: [
-      ['Solar Installation', 'Complete solar system design and installation for homes, shops and offices — panels, structure, wiring and inverter setup.', 'Hi, I want a solar installation quote.'],
-      ['Inverter Repair & Installation', 'Inverter fault finding, repair, replacement and new installation with proper battery and load matching.', 'Hi, I need inverter repair or installation.'],
-      ['Solar Panel Wash', 'Professional panel cleaning to remove dust and dirt so your system gives better output.', 'Hi, I want to book solar panel washing.'],
-      ['Solar System Repair', 'Troubleshooting low output, wiring, fuses, charge controllers and other solar system problems.', 'Hi, my solar system needs repair.'],
-      ['AC Repair & Service', 'AC checkup, gas filling, cleaning, cooling issues and repair for split and window ACs.', 'Hi, I need AC repair or service.'],
+    dir: 'ltr',
+    switch: 'اردو',
+    brandFirst: 'Rashid',
+    brandSecond: ' Solar',
+    nav: [
+      ['services', 'Services'],
+      ['calculator', 'Estimator'],
+      ['about', 'Rashid'],
+      ['areas', 'Areas'],
+      ['faq', 'FAQ'],
+      ['contact', 'Contact'],
     ],
-    procEyebrow: 'Simple process', procTitle: 'How it works',
-    steps: [['Message us', 'Send your problem or requirement on WhatsApp, with photos if possible.'], ['Inspection & quote', 'We check the job and tell you the cost clearly before starting.'], ['Work done', 'Our technician completes the job and explains how to look after your system.']],
+    call: 'Call now',
+    whatsapp: 'WhatsApp us',
+    eyebrow: 'Mauripur, Hawks Bay Road, Karachi',
+    h1: 'Solar, AC & Refrigerator experts in Karachi.',
+    lead: 'Complete solar installation, inverter repair, panel washing, split & window AC servicing, and refrigerator repair at your doorstep — led personally by Muhammad Rashid.',
+    cta1: 'Get free quote on WhatsApp',
+    cta2: 'Explore services',
+    heroModes: [
+      { id: 'solar', icon: '☀', label: 'Solar & Inverters', badge: 'Hybrid & On-Grid Systems', note: 'Custom rooftop solar, inverters & panel washing' },
+      { id: 'ac', icon: '❄', label: 'AC Repair & Gas', badge: 'Split & Window AC', note: 'Master cooling diagnostics, servicing & gas refill' },
+      { id: 'fridge', icon: '🧊', label: 'Refrigerators', badge: 'Fridge & Deep Freezer', note: 'Compressor replacement, gas charging & PCB repair' },
+    ],
+    stats: [
+      ['6', 'Core services'],
+      ['Home & Shop', 'Residential & commercial'],
+      ['Same-Day', 'Karachi doorstep visit'],
+    ],
+    ownerCard: {
+      badge: 'Founder & Lead Technician',
+      name: 'Muhammad Rashid',
+      location: 'Musharaf Colony, Mauripur, Karachi',
+      bio: 'Hands-on specialist in solar systems, hybrid inverters, ACs, and refrigerators.',
+      alt: 'Muhammad Rashid sitting in his Karachi workshop surrounded by solar panels, air conditioners, and a refrigerator',
+      waBtn: 'Chat with Rashid',
+      emailBtn: 'Email Gmail',
+    },
+    svcEyebrow: 'What we do',
+    svcTitle: 'Our interactive services',
+    svcSubtitle: 'Filter by category to explore solar, air conditioning, and refrigeration solutions with instant booking.',
+    categories: [
+      { id: 'all', label: 'All Services', count: 6 },
+      { id: 'solar', label: 'Solar & Inverter', count: 4 },
+      { id: 'ac', label: 'AC Service', count: 1 },
+      { id: 'fridge', label: 'Refrigerators', count: 1 },
+    ],
+    svcCta: 'Ask on WhatsApp',
+    svcQuoteBtn: 'Estimate / Book',
+    services: [
+      {
+        id: 'solar-install',
+        cat: 'solar',
+        icon: '☀',
+        tag: 'Solar',
+        title: 'Solar Installation',
+        text: 'Complete solar system design and installation for homes, shops and offices — panels, heavy-duty structure, DC/AC wiring and inverter setup.',
+        msg: 'Hi Rashid, I want a solar installation quote.',
+      },
+      {
+        id: 'inverter-repair',
+        cat: 'solar',
+        icon: '⚡',
+        tag: 'Inverter',
+        title: 'Inverter Repair & Setup',
+        text: 'Hybrid & solar inverter fault finding, board repair, replacement and new installation with proper battery and load matching.',
+        msg: 'Hi Rashid, I need inverter repair or installation.',
+      },
+      {
+        id: 'panel-wash',
+        cat: 'solar',
+        icon: '✦',
+        tag: 'Maintenance',
+        title: 'Solar Panel Wash',
+        text: 'Professional soft-brush panel cleaning to remove coastal dust and grime so your solar array produces peak output every day.',
+        msg: 'Hi Rashid, I want to book solar panel washing.',
+      },
+      {
+        id: 'solar-repair',
+        cat: 'solar',
+        icon: '⚙',
+        tag: 'Diagnostics',
+        title: 'Solar System Repair',
+        text: 'Troubleshooting low voltage output, MC4 connectors, breakers, charge controllers and wiring faults safely.',
+        msg: 'Hi Rashid, my solar system needs repair.',
+      },
+      {
+        id: 'ac-service',
+        cat: 'ac',
+        icon: '❄',
+        tag: 'Cooling • AC',
+        title: 'AC Repair, Gas & Service',
+        text: 'Master pressure wash servicing, R22/R410A/R32 gas charging, compressor & kit repair for inverter, split and window ACs.',
+        msg: 'Hi Rashid, I need AC repair or gas service.',
+      },
+      {
+        id: 'fridge-repair',
+        cat: 'fridge',
+        icon: '🧊',
+        tag: 'Refrigeration',
+        title: 'Refrigerator & Freezer Repair',
+        text: 'Doorstep diagnostics, compressor replacement, gas refilling, thermostat & inverter board repair for fridges and deep freezers.',
+        msg: 'Hi Rashid, I need refrigerator or deep freezer repair.',
+      },
+    ],
+    calcEyebrow: 'Interactive Tool',
+    calcTitle: 'Solar load calculator & quick booking',
+    calcLead: 'Estimate the right solar system for your appliances in seconds, or send a direct service request to Muhammad Rashid.',
+    calcTabs: {
+      solar: 'Solar Load Calculator',
+      booking: 'Quick Service Booking',
+    },
+    presetsLabel: 'Quick presets:',
+    appliancesTitle: 'Select your appliances',
+    loadLabel: 'Estimated Running Load',
+    recSystemLabel: 'Recommended System',
+    panelsLabel: 'Est. 585W Panels',
+    inverterLabel: 'Suggested Inverter',
+    sendEstimateWa: 'Send Estimate on WhatsApp',
+    sendEstimateMail: 'Email Estimate to Rashid',
+    resetBtn: 'Reset',
+    bookingForm: {
+      name: 'Your Name',
+      namePh: 'e.g. Tariq Ahmed',
+      phone: 'Phone / WhatsApp',
+      phonePh: 'e.g. 0300 1234567',
+      service: 'Service Needed',
+      area: 'Karachi Area',
+      notes: 'Problem or Requirement',
+      notesPh: 'Describe your AC, fridge, or solar requirement...',
+      sendWa: 'Book via WhatsApp',
+      sendMail: 'Send via Gmail',
+    },
+    aboutEyebrow: 'Meet the technician',
+    aboutTitle: 'Trusted craftsmanship by Muhammad Rashid',
+    aboutText:
+      'At Rashid Solar & Electronics in Musharaf Colony, Mauripur, every job is handled with practical hands-on experience. Whether you are powering a home with solar panels, fixing an inverter, servicing a split AC in Karachi heat, or repairing a family refrigerator — you deal directly with Muhammad Rashid for honest advice and dependable work.',
+    aboutPoints: [
+      'Direct diagnosis by Muhammad Rashid — no middleman markups',
+      'Solar, AC & refrigerator tools, gauges & parts ready in workshop',
+      'Transparent cost explained clearly before work begins',
+    ],
+    procEyebrow: 'Simple process',
+    procTitle: 'How it works',
+    steps: [
+      ['Message or book online', 'Pick your service or use our calculator to send your details via WhatsApp or Gmail.'],
+      ['Inspection & clear quote', 'We inspect the solar, AC, or refrigerator issue and confirm the exact cost before starting.'],
+      ['Work done right', 'Our technician completes the repair or installation cleanly and shares care tips.'],
+    ],
     whyTitle: 'Why choose Rashid Solar',
-    why: [['Local team', 'Based in Mauripur — close to you in Karachi.'], ['Clear pricing', 'You know the cost before work begins.'], ['One roof', 'Solar, inverter and AC under one trusted service.']],
-    areasEyebrow: 'Service area', areasTitle: 'Serving Mauripur & nearby Karachi',
-    areasText: 'We are located in Musharaf Colony, Hawks Bay Road, Mauripur. We serve nearby areas including:',
-    areas: ['Mauripur', 'Hawks Bay Road', 'Musharaf Colony', 'Keamari', 'Baldia Town', 'SITE Area', 'Lyari', 'Orangi Town'],
-    areasNote: 'Not on the list? Message us — we may still be able to help.',
+    why: [
+      ['Local Mauripur team', 'Based right on Hawks Bay Road — fast response across western and central Karachi.'],
+      ['Honest, clear pricing', 'No hidden charges. You approve the price before any work or gas refill begins.'],
+      ['Solar, AC & Fridge experts', 'One trusted workshop for solar energy, air conditioners, and refrigerators.'],
+    ],
+    areasEyebrow: 'Interactive coverage',
+    areasTitle: 'Serving Mauripur & across Karachi',
+    areasText: 'Click any neighborhood below to check doorstep service availability and book a visit:',
+    areas: [
+      'Mauripur',
+      'Hawks Bay Road',
+      'Musharaf Colony',
+      'Keamari',
+      'Baldia Town',
+      'SITE Area',
+      'Lyari',
+      'Orangi Town',
+      'Clifton / DHA',
+      'Gulshan / Nazimabad',
+    ],
+    areaSelectedPrefix: 'Same-day & scheduled technician visits available in',
+    areaBookBtn: 'Book visit in',
+    areasNote: 'Not listed? Message us your location — we cover most Karachi neighborhoods.',
     faqTitle: 'Frequently asked questions',
     faq: [
-      ['How much does solar installation cost in Karachi?', 'The price depends on your load, system size and inverter/battery choice. Send your monthly bill or appliance list on WhatsApp and we will give you a clear quote.'],
-      ['Why should I wash my solar panels?', 'Dust and dirt reduce the sunlight reaching the cells. Regular cleaning helps your system produce its best output, especially in Karachi’s dusty weather.'],
-      ['Do you repair all inverter brands?', 'We repair most common inverters. Message us the brand, model and fault, and we will confirm whether we can help.'],
-      ['Do you offer AC repair at home?', 'Yes, our technician can visit your home or shop for AC checkup, cleaning, gas filling and repairs.'],
+      [
+        'How much does solar installation cost in Karachi?',
+        'Price depends on your appliance load, inverter capacity, and battery choice. Use our Solar Load Calculator above and send the summary on WhatsApp or Gmail for an exact quote.',
+      ],
+      [
+        'Do you repair refrigerators and deep freezers at home?',
+        'Yes! We handle gas charging, compressor replacement, thermostat issues, fan motors, and inverter PCB faults for single-door, double-door, and deep freezers right at your doorstep.',
+      ],
+      [
+        'Why should I wash my solar panels regularly?',
+        'Karachi dust and sea breeze residue block sunlight on the glass. Regular soft washing restores lost power output and keeps panels healthy.',
+      ],
+      [
+        'Do you service both inverter and non-inverter ACs?',
+        'Yes, we service and repair all major split, inverter, and window AC brands — including master wash, leakage check, and refrigerant gas refilling.',
+      ],
+      [
+        'How can I contact Muhammad Rashid directly?',
+        `You can call or WhatsApp ${SITE.phoneDisplay}, or email ${SITE.email} anytime for estimates and appointments.`,
+      ],
     ],
-    contactEyebrow: 'Get in touch', contactTitle: 'Contact Rashid Solar',
-    addrH: 'Address', addr: 'Musharaf Colony, Hawks Bay Road, Mauripur, Karachi', map: 'Open in Google Maps',
-    phoneH: 'Call / WhatsApp', emailH: 'Email',
-    rights: 'All rights reserved.', floating: 'WhatsApp',
-    alt: 'Illustration of a solar panel under the sun',
+    contactEyebrow: 'Get in touch',
+    contactTitle: 'Contact Muhammad Rashid',
+    addrH: 'Workshop Address',
+    addr: 'Musharaf Colony, Hawks Bay Road, Mauripur, Karachi',
+    map: 'Open in Google Maps',
+    phoneH: 'Call / WhatsApp',
+    emailH: 'Gmail / Email',
+    copyBtn: 'Copy',
+    copied: 'Copied to clipboard!',
+    rights: 'All rights reserved.',
+    floating: 'WhatsApp',
+    backTop: 'Back to top',
   },
   ur: {
-    dir: 'rtl', switch: 'English',
-    nav: [['services', 'خدمات'], ['process', 'طریقہ کار'], ['areas', 'علاقے'], ['faq', 'سوالات'], ['contact', 'رابطہ']],
-    call: 'ابھی کال کریں', whatsapp: 'واٹس ایپ کریں',
-    eyebrow: 'مواری پور، ہاکس بے روڈ، کراچی',
-    h1: 'کراچی میں سولر، انورٹر اور اے سی کی بہترین سروس۔',
-    lead: 'سولر انسٹالیشن، سولر پینل کی صفائی، انورٹر ریپئرنگ اور اے سی ریپئرنگ آپ کے دروازے پر — ایماندار مشورہ، معیاری کام اور فوری رسپانس۔',
-    cta1: 'واٹس ایپ پر مفت کوٹیشن لیں', cta2: 'ہماری خدمات دیکھیں',
-    stats: [['5', 'بنیادی خدمات'], ['گھر اور دکان', 'رہائشی اور کمرشل'], ['واٹس ایپ', 'فوری کوٹیشن']],
-    svcEyebrow: 'ہم کیا کرتے ہیں', svcTitle: 'ہماری خدمات', svcCta: 'واٹس ایپ پر پوچھیں',
-    services: [
-      ['سولر انسٹالیشن', 'گھروں، دکانوں اور دفاتر کے لیے مکمل سولر سسٹم کی ڈیزائننگ اور انسٹالیشن — پینلز، اسٹرکچر، وائرنگ اور انورٹر سیٹ اپ۔', 'السلام علیکم، مجھے سولر انسٹالیشن کی کوٹیشن چاہیے۔'],
-      ['انورٹر ریپئرنگ اور انسٹالیشن', 'انورٹر کی خرابی کی تشخیص، مرمت، تبدیلی اور نئی انسٹالیشن، بیٹری اور لوڈ کے مطابق۔', 'السلام علیکم، مجھے انورٹر کی ریپئرنگ یا انسٹالیشن چاہیے۔'],
-      ['سولر پینل واش', 'پینلز کی پروفیشنل صفائی تاکہ مٹی ہٹے اور آپ کا سسٹم بہتر پیداوار دے۔', 'السلام علیکم، مجھے سولر پینل واش بُک کرنا ہے۔'],
-      ['سولر سسٹم کی مرمت', 'کم پیداوار، وائرنگ، فیوز، چارج کنٹرولر اور سولر سسٹم کے دیگر مسائل کا حل۔', 'السلام علیکم، میرے سولر سسٹم کی مرمت کرانی ہے۔'],
-      ['اے سی ریپئرنگ اور سروس', 'اسپلٹ اور ونڈو اے سی کی چیکنگ، گیس فلنگ، صفائی، کولنگ کے مسائل اور مرمت۔', 'السلام علیکم، مجھے اے سی کی ریپئرنگ یا سروس چاہیے۔'],
+    dir: 'rtl',
+    switch: 'English',
+    brandFirst: 'راشد',
+    brandSecond: ' سولر',
+    nav: [
+      ['services', 'خدمات'],
+      ['calculator', 'کیلکولیٹر'],
+      ['about', 'راشد'],
+      ['areas', 'علاقے'],
+      ['faq', 'سوالات'],
+      ['contact', 'رابطہ'],
     ],
-    procEyebrow: 'آسان طریقہ', procTitle: 'طریقہ کار',
-    steps: [['ہمیں پیغام کریں', 'اپنا مسئلہ یا ضرورت واٹس ایپ پر بھیجیں، ممکن ہو تو تصاویر بھی۔'], ['معائنہ اور کوٹیشن', 'ہم کام دیکھ کر کام شروع کرنے سے پہلے واضح قیمت بتاتے ہیں۔'], ['کام مکمل', 'ہمارا ٹیکنیشن کام مکمل کرتا ہے اور سسٹم کی دیکھ بھال کا طریقہ بتاتا ہے۔']],
+    call: 'ابھی کال کریں',
+    whatsapp: 'واٹس ایپ کریں',
+    eyebrow: 'مواری پور، ہاکس بے روڈ، کراچی',
+    h1: 'کراچی میں سولر، اے سی اور فریج کی ماہر سروس۔',
+    lead: 'مکمل سولر انسٹالیشن، انورٹر ریپئرنگ، پینل واش، اسپلٹ اور ونڈو اے سی سروس، اور ریفریجریٹر کی مرمت آپ کے دروازے پر — محمد راشد کی براہِ راست نگرانی میں۔',
+    cta1: 'واٹس ایپ پر مفت کوٹیشن لیں',
+    cta2: 'خدمات دیکھیں',
+    heroModes: [
+      { id: 'solar', icon: '☀', label: 'سولر اور انورٹر', badge: 'ہائبرڈ اور آن گرڈ سسٹم', note: 'روف ٹاپ سولر، انورٹر اور پینل کی صفائی' },
+      { id: 'ac', icon: '❄', label: 'اے سی اور گیس', badge: 'اسپلٹ اور ونڈو اے سی', note: 'مکمل کولنگ چیک اپ، سروس اور گیس فلنگ' },
+      { id: 'fridge', icon: '🧊', label: 'ریفریجریٹر', badge: 'فریج اور ڈیپ فریزر', note: 'کمپریسر، گیس چارجنگ اور پی سی بی ریپئرنگ' },
+    ],
+    stats: [
+      ['6', 'بنیادی خدمات'],
+      ['گھر اور دکان', 'رہائشی اور کمرشل'],
+      ['فوری وزٹ', 'کراچی میں ہوم سروس'],
+    ],
+    ownerCard: {
+      badge: 'بانی اور لیڈ ٹیکنیشن',
+      name: 'محمد راشد',
+      location: 'مشرف کالونی، مواری پور، کراچی',
+      bio: 'سولر سسٹم، ہائبرڈ انورٹر، اے سی اور ریفریجریٹر کی مرمت کے ماہر۔',
+      alt: 'محمد راشد اپنی کراچی ورکشاپ میں سولر پینلز، اے سی اور فریج کے ساتھ موجود ہیں',
+      waBtn: 'راشد سے چیٹ کریں',
+      emailBtn: 'ای میل کریں',
+    },
+    svcEyebrow: 'ہم کیا کرتے ہیں',
+    svcTitle: 'ہماری خدمات',
+    svcSubtitle: 'سولر، ایئر کنڈیشنر اور ریفریجریٹر کی خدمات دیکھنے کے لیے کیٹیگری منتخب کریں۔',
+    categories: [
+      { id: 'all', label: 'تمام خدمات', count: 6 },
+      { id: 'solar', label: 'سولر اور انورٹر', count: 4 },
+      { id: 'ac', label: 'اے سی سروس', count: 1 },
+      { id: 'fridge', label: 'ریفریجریٹر', count: 1 },
+    ],
+    svcCta: 'واٹس ایپ پر پوچھیں',
+    svcQuoteBtn: 'بُک / اندازہ کریں',
+    services: [
+      {
+        id: 'solar-install',
+        cat: 'solar',
+        icon: '☀',
+        tag: 'سولر',
+        title: 'سولر انسٹالیشن',
+        text: 'گھروں، دکانوں اور دفاتر کے لیے مکمل سولر سسٹم ڈیزائننگ اور انسٹالیشن — پینلز، مضبوط اسٹرکچر، وائرنگ اور انورٹر سیٹ اپ۔',
+        msg: 'السلام علیکم راشد بھائی، مجھے سولر انسٹالیشن کی کوٹیشن چاہیے۔',
+      },
+      {
+        id: 'inverter-repair',
+        cat: 'solar',
+        icon: '⚡',
+        tag: 'انورٹر',
+        title: 'انورٹر ریپئرنگ اور سیٹ اپ',
+        text: 'ہائبرڈ اور سولر انورٹر کی خرابی کی تشخیص، مرمت، تبدیلی اور بیٹری و لوڈ کے مطابق نیا سیٹ اپ۔',
+        msg: 'السلام علیکم راشد بھائی، مجھے انورٹر کی ریپئرنگ یا انسٹالیشن چاہیے۔',
+      },
+      {
+        id: 'panel-wash',
+        cat: 'solar',
+        icon: '✦',
+        tag: 'صفائی',
+        title: 'سولر پینل واش',
+        text: 'سمندری ہوا اور مٹی صاف کرنے کے لیے پروفیشنل صفائی تاکہ آپ کا سولر سسٹم روزانہ بہترین بجلی بنائے۔',
+        msg: 'السلام علیکم راشد بھائی، مجھے سولر پینل واش بُک کرنا ہے۔',
+      },
+      {
+        id: 'solar-repair',
+        cat: 'solar',
+        icon: '⚙',
+        tag: 'مرمت',
+        title: 'سولر سسٹم کی مرمت',
+        text: 'کم پیداوار، کنیکٹرز، بریکر، چارج کنٹرولر اور وائرنگ کے مسائل کا محفوظ اور پائیدار حل۔',
+        msg: 'السلام علیکم راشد بھائی، میرے سولر سسٹم کی مرمت کرانی ہے۔',
+      },
+      {
+        id: 'ac-service',
+        cat: 'ac',
+        icon: '❄',
+        tag: 'کولنگ • اے سی',
+        title: 'اے سی ریپئرنگ، گیس اور سروس',
+        text: 'اسپلٹ، انورٹر اور ونڈو اے سی کی ماسٹر سروس، R22/R410A/R32 گیس فلنگ، کٹ اور کمپریسر کی مرمت۔',
+        msg: 'السلام علیکم راشد بھائی، مجھے اے سی سروس یا گیس فلنگ چاہیے۔',
+      },
+      {
+        id: 'fridge-repair',
+        cat: 'fridge',
+        icon: '🧊',
+        tag: 'ریفریجریشن',
+        title: 'فریج اور ڈیپ فریزر ریپئرنگ',
+        text: 'گھر بیٹھے فریج اور ڈیپ فریزر کی چیکنگ، کمپریسر کی تبدیلی، گیس چارجنگ، تھرموسٹیٹ اور انورٹر کارڈ کی مرمت۔',
+        msg: 'السلام علیکم راشد بھائی، مجھے فریج یا ڈیپ فریزر کی مرمت کرانی ہے۔',
+      },
+    ],
+    calcEyebrow: 'انٹرایکٹو ٹول',
+    calcTitle: 'سولر لوڈ کیلکولیٹر اور فوری بُکنگ',
+    calcLead: 'اپنے گھر کے آلات کے مطابق سولر سسٹم کا اندازہ لگائیں یا براہِ راست محمد راشد کو سروس کی درخواست بھیجیں۔',
+    calcTabs: {
+      solar: 'سولر لوڈ کیلکولیٹر',
+      booking: 'فوری سروس بُکنگ',
+    },
+    presetsLabel: 'تیار سیٹ اپ:',
+    appliancesTitle: 'اپنے آلات منتخب کریں',
+    loadLabel: 'کل متوقع لوڈ',
+    recSystemLabel: 'تجویز کردہ سولر سسٹم',
+    panelsLabel: 'تخمینی 585W پینلز',
+    inverterLabel: 'موزوں انورٹر',
+    sendEstimateWa: 'واٹس ایپ پر کوٹیشن لیں',
+    sendEstimateMail: 'راشد کو ای میل کریں',
+    resetBtn: 'ری سیٹ',
+    bookingForm: {
+      name: 'آپ کا نام',
+      namePh: 'مثلاً طارق احمد',
+      phone: 'فون / واٹس ایپ',
+      phonePh: 'مثلاً 0300 1234567',
+      service: 'مطلوبہ سروس',
+      area: 'کراچی کا علاقہ',
+      notes: 'مسئلہ یا تفصیل',
+      notesPh: 'اپنے اے سی، فریج یا سولر کا مسئلہ لکھیں...',
+      sendWa: 'واٹس ایپ پر بُک کریں',
+      sendMail: 'جی میل سے بھیجیں',
+    },
+    aboutEyebrow: 'ماہر ٹیکنیشن سے ملیں',
+    aboutTitle: 'محمد راشد کا قابلِ اعتماد کام',
+    aboutText:
+      'مشرف کالونی، مواری پور میں واقع راشد سولر اینڈ الیکٹرانکس میں ہر کام ذاتی تجربے اور دیانتداری سے کیا جاتا ہے۔ چاہے گھر پر سولر لگوانا ہو، انورٹر ٹھیک کرانا ہو، کراچی کی گرمی میں اے سی سروس کرانی ہو یا فریج کی مرمت — آپ براہِ راست محمد راشد سے رابطے میں رہتے ہیں۔',
+    aboutPoints: [
+      'محمد راشد کا براہِ راست معائنہ — کوئی اضافی کمیشن نہیں',
+      'ورکشاپ میں سولر، اے سی اور فریج کے مکمل اوزار اور پرزے دستیاب',
+      'کام شروع کرنے سے پہلے واضح اور مناسب قیمت',
+    ],
+    procEyebrow: 'آسان طریقہ',
+    procTitle: 'طریقہ کار',
+    steps: [
+      ['پیغام یا آن لائن بُکنگ', 'اپنی سروس منتخب کریں یا کیلکولیٹر کے ذریعے واٹس ایپ یا ای میل پر تفصیل بھیجیں۔'],
+      ['معائنہ اور واضح قیمت', 'ہم سولر، اے سی یا فریج کا معائنہ کر کے کام سے پہلے حتمی قیمت بتاتے ہیں۔'],
+      ['معیاری تکمیل', 'ہمارا ٹیکنیشن صفائی سے کام مکمل کرتا ہے اور دیکھ بھال کا طریقہ بتاتا ہے۔'],
+    ],
     whyTitle: 'راشد سولر کیوں؟',
-    why: [['مقامی ٹیم', 'مواری پور میں موجود — کراچی میں آپ کے قریب۔'], ['واضح قیمت', 'کام شروع ہونے سے پہلے آپ کو لاگت معلوم ہوتی ہے۔'], ['ایک ہی جگہ', 'سولر، انورٹر اور اے سی — ایک قابلِ اعتماد سروس۔']],
-    areasEyebrow: 'سروس ایریا', areasTitle: 'مواری پور اور کراچی کے قریبی علاقے',
-    areasText: 'ہم مشرف کالونی، ہاکس بے روڈ، مواری پور میں موجود ہیں اور قریبی علاقوں میں سروس دیتے ہیں، جن میں شامل ہیں:',
-    areas: ['مواری پور', 'ہاکس بے روڈ', 'مشرف کالونی', 'کیماڑی', 'بلدیہ ٹاؤن', 'سائٹ ایریا', 'لیاری', 'اورنگی ٹاؤن'],
-    areasNote: 'آپ کا علاقہ فہرست میں نہیں؟ ہمیں پیغام کریں — شاید ہم پھر بھی مدد کر سکیں۔',
+    why: [
+      ['مواری پور کی مقامی ٹیم', 'ہاکس بے روڈ پر موجود — مغربی اور وسطی کراچی میں تیز سروس۔'],
+      ['واضح اور ایماندار قیمت', 'کوئی خفیہ چارجز نہیں۔ کام سے پہلے قیمت کی منظوری لی جاتی ہے۔'],
+      ['سولر، اے سی اور فریج کے ماہر', 'بجلی اور کولنگ کے تمام آلات کے لیے ایک قابلِ اعتماد ورکشاپ۔'],
+    ],
+    areasEyebrow: 'سروس ایریا',
+    areasTitle: 'مواری پور اور پورے کراچی میں سروس',
+    areasText: 'اپنے علاقے پر کلک کریں اور ہوم وزٹ کی دستیابی دیکھیں:',
+    areas: [
+      'مواری پور',
+      'ہاکس بے روڈ',
+      'مشرف کالونی',
+      'کیماڑی',
+      'بلدیہ ٹاؤن',
+      'سائٹ ایریا',
+      'لیاری',
+      'اورنگی ٹاؤن',
+      'کلفٹن / ڈی ایچ اے',
+      'گلشن / ناظم آباد',
+    ],
+    areaSelectedPrefix: 'اس علاقے میں اسی دن اور شیڈول وزٹ دستیاب ہے:',
+    areaBookBtn: 'وزٹ بُک کریں:',
+    areasNote: 'آپ کا علاقہ فہرست میں نہیں؟ ہمیں پیغام کریں — ہم کراچی کے زیادہ تر علاقوں میں سروس دیتے ہیں۔',
     faqTitle: 'اکثر پوچھے جانے والے سوالات',
     faq: [
-      ['کراچی میں سولر انسٹالیشن کتنے کی ہوتی ہے؟', 'قیمت آپ کے لوڈ، سسٹم کے سائز اور انورٹر/بیٹری کے انتخاب پر منحصر ہے۔ ماہانہ بل یا آلات کی فہرست واٹس ایپ پر بھیجیں، ہم واضح کوٹیشن دیں گے۔'],
-      ['سولر پینل کیوں دھونے چاہئیں؟', 'مٹی اور گرد سورج کی روشنی کو سیلز تک پہنچنے سے روکتی ہے۔ باقاعدہ صفائی سے، خاص طور پر کراچی کے گرد آلود موسم میں، سسٹم بہتر پیداوار دیتا ہے۔'],
-      ['کیا آپ ہر برانڈ کا انورٹر ٹھیک کرتے ہیں؟', 'ہم زیادہ تر عام انورٹرز ٹھیک کرتے ہیں۔ برانڈ، ماڈل اور خرابی بتائیں، ہم تصدیق کر دیں گے۔'],
-      ['کیا آپ گھر پر اے سی ریپئرنگ کرتے ہیں؟', 'جی ہاں، ہمارا ٹیکنیشن آپ کے گھر یا دکان پر آ کر اے سی کی چیکنگ، صفائی، گیس فلنگ اور مرمت کرتا ہے۔'],
+      [
+        'کراچی میں سولر انسٹالیشن کتنے کی ہوتی ہے؟',
+        'قیمت آپ کے لوڈ، انورٹر اور بیٹری کے انتخاب پر منحصر ہے۔ اوپر دیے گئے سولر لوڈ کیلکولیٹر سے حساب لگائیں اور واٹس ایپ یا ای میل پر کوٹیشن حاصل کریں۔',
+      ],
+      [
+        'کیا آپ گھر پر فریج اور ڈیپ فریزر کی مرمت کرتے ہیں؟',
+        'جی ہاں! ہم گھر پر آ کر فریج اور ڈیپ فریزر کی گیس چارجنگ، کمپریسر تبدیلی، تھرموسٹیٹ اور انورٹر کارڈ کی مرمت کرتے ہیں۔',
+      ],
+      [
+        'سولر پینلز کی باقاعدہ صفائی کیوں ضروری ہے؟',
+        'کراچی کی مٹی اور سمندری نمی پینلز پر جم کر دھوپ روکتی ہے۔ باقاعدہ صفائی سے سسٹم کی بجلی کی پیداوار برقرار رہتی ہے۔',
+      ],
+      [
+        'کیا آپ انورٹر اور سادہ دونوں اے سی ٹھیک کرتے ہیں؟',
+        'جی ہاں، ہم ہر برانڈ کے اسپلٹ، انورٹر اور ونڈو اے سی کی ماسٹر واش، لیکج چیک اور گیس فلنگ کرتے ہیں۔',
+      ],
+      [
+        'محمد راشد سے براہِ راست رابطہ کیسے کریں؟',
+        `آپ ${SITE.phoneDisplay} پر کال یا واٹس ایپ کر سکتے ہیں، یا ${SITE.email} پر ای میل بھیج سکتے ہیں۔`,
+      ],
     ],
-    contactEyebrow: 'رابطہ کریں', contactTitle: 'راشد سولر سے رابطہ',
-    addrH: 'پتہ', addr: 'مشرف کالونی، ہاکس بے روڈ، مواری پور، کراچی', map: 'گوگل میپس میں کھولیں',
-    phoneH: 'کال / واٹس ایپ', emailH: 'ای میل',
-    rights: 'جملہ حقوق محفوظ ہیں۔', floating: 'واٹس ایپ',
-    alt: 'سورج کے نیچے سولر پینل کی تصویر',
+    contactEyebrow: 'رابطہ کریں',
+    contactTitle: 'محمد راشد سے رابطہ',
+    addrH: 'ورکشاپ کا پتہ',
+    addr: 'مشرف کالونی، ہاکس بے روڈ، مواری پور، کراچی',
+    map: 'گوگل میپس میں کھولیں',
+    phoneH: 'کال / واٹس ایپ',
+    emailH: 'جی میل / ای میل',
+    copyBtn: 'کاپی کریں',
+    copied: 'کاپی ہو گیا!',
+    rights: 'جملہ حقوق محفوظ ہیں۔',
+    floating: 'واٹس ایپ',
+    backTop: 'اوپر جائیں',
   },
 }
 
-const icons = ['☀', '⚡', '✦', '⚙', '❄']
+const recommendSystem = (watts) => {
+  if (watts <= 1200) return { kw: '2 kW', inverter: '2kW–3kW Hybrid', panels: 4 }
+  if (watts <= 2400) return { kw: '3 kW', inverter: '3.2kW Hybrid', panels: 6 }
+  if (watts <= 4000) return { kw: '5 kW', inverter: '5kW–6kW Hybrid', panels: 9 }
+  if (watts <= 6500) return { kw: '8 kW', inverter: '8kW Hybrid', panels: 14 }
+  return { kw: '10+ kW', inverter: '10kW–12kW Hybrid', panels: Math.max(18, Math.ceil((watts * 1.25) / 585)) }
+}
 
 export default function App() {
   const [lang, setLang] = useState(() => {
-    try { return localStorage.getItem('lang') || 'en' } catch { return 'en' }
+    try {
+      return localStorage.getItem('lang') || 'en'
+    } catch {
+      return 'en'
+    }
   })
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
+  const [heroMode, setHeroMode] = useState('solar')
+  const [heroPaused, setHeroPaused] = useState(false)
+  const [serviceCat, setServiceCat] = useState('all')
+  const [calcTab, setCalcTab] = useState('solar')
+  const [quantities, setQuantities] = useState(() =>
+    Object.fromEntries(APPLIANCES.map((a) => [a.id, a.defaultQty])),
+  )
+  const [booking, setBooking] = useState({
+    name: '',
+    phone: '',
+    service: 'Solar Installation',
+    area: 'Mauripur',
+    notes: '',
+  })
+  const [selectedArea, setSelectedArea] = useState(0)
+  const [openFaq, setOpenFaq] = useState(0)
+  const [toast, setToast] = useState('')
+
   const t = T[lang]
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = t.dir
-    try { localStorage.setItem('lang', lang) } catch {}
+    try {
+      localStorage.setItem('lang', lang)
+    } catch {}
   }, [lang, t.dir])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
+
     const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-40% 0px -55% 0px' },
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
+      { rootMargin: '-38% 0px -55% 0px' },
     )
-    ;['services', 'process', 'areas', 'faq', 'contact'].forEach((id) => { const el = document.getElementById(id); el && io.observe(el) })
+    ;['services', 'calculator', 'about', 'areas', 'faq', 'contact'].forEach((id) => {
+      const el = document.getElementById(id)
+      el && io.observe(el)
+    })
+
     const onKey = (e) => e.key === 'Escape' && setMenuOpen(false)
     window.addEventListener('keydown', onKey)
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey); io.disconnect() }
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('keydown', onKey)
+      io.disconnect()
+    }
   }, [])
 
-  const close = () => setMenuOpen(false)
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    if (heroPaused || reduced) return undefined
+    const modes = ['solar', 'ac', 'fridge']
+    const timer = window.setInterval(() => {
+      setHeroMode((prev) => modes[(modes.indexOf(prev) + 1) % modes.length])
+    }, 6000)
+    return () => window.clearInterval(timer)
+  }, [heroPaused])
+
+  const totalWatts = useMemo(
+    () => APPLIANCES.reduce((sum, item) => sum + item.watts * (quantities[item.id] || 0), 0),
+    [quantities],
+  )
+  const systemRec = useMemo(() => recommendSystem(totalWatts), [totalWatts])
+
+  const filteredServices = useMemo(
+    () => (serviceCat === 'all' ? t.services : t.services.filter((s) => s.cat === serviceCat)),
+    [t.services, serviceCat],
+  )
+
+  const currentModeInfo = t.heroModes.find((m) => m.id === heroMode) || t.heroModes[0]
+
+  const closeMenu = () => setMenuOpen(false)
+
+  const copyText = async (value) => {
+    try {
+      await navigator.clipboard.writeText(value)
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = value
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+    }
+    setToast(`${t.copied} (${value})`)
+    window.setTimeout(() => setToast(''), 2600)
+  }
+
+  const updateQty = (id, delta) => {
+    setQuantities((prev) => ({
+      ...prev,
+      [id]: Math.max(0, Math.min(30, (prev[id] || 0) + delta)),
+    }))
+  }
+
+  const applyPreset = (preset) => {
+    setQuantities(preset.qty)
+  }
+
+  const resetCalc = () => {
+    setQuantities(Object.fromEntries(APPLIANCES.map((a) => [a.id, a.defaultQty])))
+  }
+
+  const estimateSummaryText = () => {
+    const lines = APPLIANCES.filter((a) => quantities[a.id] > 0).map(
+      (a) => `- ${quantities[a.id]}x ${lang === 'ur' ? a.ur : a.en} (${quantities[a.id] * a.watts}W)`,
+    )
+    return [
+      `Hello Muhammad Rashid (${SITE.name}),`,
+      `I used your Solar Load Calculator:`,
+      ...lines,
+      `Total Load: ${totalWatts} W`,
+      `Recommended System: ${systemRec.kw} (${systemRec.inverter}, ~${systemRec.panels} panels)`,
+      `Please share a quote.`,
+    ].join('\n')
+  }
+
+  const bookingMessageText = () =>
+    [
+      `Hello Muhammad Rashid (${SITE.name}),`,
+      `Service: ${booking.service}`,
+      `Area: ${booking.area}`,
+      booking.name ? `Name: ${booking.name}` : null,
+      booking.phone ? `Phone: ${booking.phone}` : null,
+      booking.notes ? `Details: ${booking.notes}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n')
+
+  const handleSelectServiceForBooking = (serviceTitle) => {
+    setBooking((prev) => ({ ...prev, service: serviceTitle }))
+    setCalcTab('booking')
+    document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const activeAreaName = t.areas[selectedArea] || t.areas[0]
 
   return (
     <div className="site-shell">
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
 
       <header className={scrolled ? 'header scrolled' : 'header'}>
-        <a className="brand" href="#top" onClick={close} aria-label={`${SITE.name} – home`}>
-          <span className="brand-mark" aria-hidden="true">☀</span>
-          <span>{lang === 'ur' ? 'راشد' : 'Rashid'}<span>{lang === 'ur' ? ' سولر' : ' Solar'}</span></span>
+        <a className="brand" href="#top" onClick={closeMenu} aria-label={`${SITE.name} – home`}>
+          <span className="brand-mark" aria-hidden="true">
+            ☀
+          </span>
+          <span>
+            {t.brandFirst}
+            <span>{t.brandSecond}</span>
+          </span>
         </a>
         <nav id="primary-nav" className={menuOpen ? 'nav open' : 'nav'} aria-label="Primary">
           {t.nav.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className={active === id ? 'active' : undefined} aria-current={active === id ? 'true' : undefined} onClick={close}>{label}</a>
+            <a
+              key={id}
+              href={`#${id}`}
+              className={active === id ? 'active' : undefined}
+              aria-current={active === id ? 'true' : undefined}
+              onClick={closeMenu}
+            >
+              {label}
+            </a>
           ))}
         </nav>
         <div className="header-actions">
-          <button type="button" className="lang-button" onClick={() => setLang(lang === 'en' ? 'ur' : 'en')} lang={lang === 'en' ? 'ur' : 'en'}>{t.switch}</button>
-          <a className="call-button" href={`tel:+${SITE.whatsapp}`}>{t.call}</a>
-          <button type="button" className="menu-button" aria-label="Toggle menu" aria-expanded={menuOpen} aria-controls="primary-nav" onClick={() => setMenuOpen((v) => !v)}><span /><span /></button>
+          <button
+            type="button"
+            className="lang-button"
+            onClick={() => setLang(lang === 'en' ? 'ur' : 'en')}
+            lang={lang === 'en' ? 'ur' : 'en'}
+          >
+            {t.switch}
+          </button>
+          <a className="call-button" href={`tel:+${SITE.whatsapp}`}>
+            {t.call}
+          </a>
+          <button
+            type="button"
+            className="menu-button"
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            aria-controls="primary-nav"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span />
+            <span />
+          </button>
         </div>
       </header>
 
       <main id="main">
-        <section className="hero" id="top" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="eyebrow"><span /> {t.eyebrow}</p>
-            <h1 id="hero-title">{t.h1}</h1>
-            <p className="hero-description">{t.lead}</p>
-            <div className="hero-actions">
-              <a className="primary-button" href={wa('Hi, I need a quote.')} target="_blank" rel="noopener noreferrer">{t.cta1} <span aria-hidden="true">→</span></a>
-              <a className="text-button" href="#services">{t.cta2} <span aria-hidden="true">↓</span></a>
-            </div>
-            <div className="hero-stats">
-              {t.stats.map(([a, b]) => <div key={b}><strong>{a}</strong><span>{b}</span></div>)}
-            </div>
+        {/* HERO WITH INTERACTIVE SOLAR / AC / REFRIGERATOR BACKGROUNDS & RASHID CARD */}
+        <section
+          className="hero"
+          id="top"
+          aria-labelledby="hero-title"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+        >
+          <div className="hero-bg-layers" aria-hidden="true">
+            {Object.entries(BG_IMAGES).map(([key, src]) => (
+              <div
+                key={key}
+                className={heroMode === key ? 'hero-bg-slide active' : 'hero-bg-slide'}
+                style={{ backgroundImage: `url(${src})` }}
+              />
+            ))}
+            <div className="hero-bg-overlay" />
           </div>
-          <div className="hero-visual" role="img" aria-label={t.alt}>
-            <svg viewBox="0 0 400 400" aria-hidden="true">
-              <circle cx="300" cy="90" r="46" fill="#f5b301" />
-              <g stroke="#f5b301" strokeWidth="5" strokeLinecap="round">
-                {Array.from({ length: 12 }).map((_, i) => { const a = (i * Math.PI) / 6; return <line key={i} x1={300 + Math.cos(a) * 62} y1={90 + Math.sin(a) * 62} x2={300 + Math.cos(a) * 82} y2={90 + Math.sin(a) * 82} /> })}
-              </g>
-              <g transform="translate(60 170) skewX(-12)">
-                <rect width="250" height="150" rx="8" fill="#16335b" stroke="#cfd8e3" strokeWidth="6" />
-                {[1, 2, 3, 4].map((i) => <line key={'v' + i} x1={i * 50} y1="0" x2={i * 50} y2="150" stroke="#cfd8e3" strokeWidth="2" />)}
-                {[1, 2].map((i) => <line key={'h' + i} x1="0" y1={i * 50} x2="250" y2={i * 50} stroke="#cfd8e3" strokeWidth="2" />)}
-                <rect width="250" height="150" rx="8" fill="url(#shine)" />
-              </g>
-              <rect x="170" y="318" width="16" height="50" fill="#8aa0b8" /><rect x="130" y="366" width="96" height="10" rx="5" fill="#8aa0b8" />
-              <defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
-            </svg>
+
+          <div className="hero-inner">
+            <div className="hero-copy">
+              <p className="eyebrow">
+                <span /> {t.eyebrow}
+              </p>
+              <h1 id="hero-title">{t.h1}</h1>
+              <p className="hero-description">{t.lead}</p>
+
+              <div className="hero-mode-switcher" role="tablist" aria-label="Featured categories">
+                {t.heroModes.map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={heroMode === mode.id}
+                    className={heroMode === mode.id ? 'hero-pill active' : 'hero-pill'}
+                    onClick={() => {
+                      setHeroMode(mode.id)
+                      setHeroPaused(true)
+                    }}
+                  >
+                    <span aria-hidden="true">{mode.icon}</span>
+                    <span>{mode.label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="hero-mode-note">
+                <strong>{currentModeInfo.badge}:</strong> {currentModeInfo.note}
+              </p>
+
+              <div className="hero-actions">
+                <a
+                  className="primary-button"
+                  href={wa(`Hi Muhammad Rashid, I need a quote for ${currentModeInfo.label}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t.cta1} <span aria-hidden="true">→</span>
+                </a>
+                <a className="secondary-button" href="#calculator">
+                  {t.calcTabs.solar}
+                </a>
+                <a className="text-button" href="#services">
+                  {t.cta2} <span aria-hidden="true">↓</span>
+                </a>
+              </div>
+
+              <div className="hero-stats">
+                {t.stats.map(([a, b]) => (
+                  <div key={b}>
+                    <strong>{a}</strong>
+                    <span>{b}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <aside className="hero-owner-card" aria-label={t.ownerCard.name}>
+              <div className="owner-photo-wrap">
+                <img src="/images/rashid.jpg" alt={t.ownerCard.alt} loading="eager" />
+                <span className="owner-badge">{t.ownerCard.badge}</span>
+              </div>
+              <div className="owner-info">
+                <h2>{t.ownerCard.name}</h2>
+                <p className="owner-loc">{t.ownerCard.location}</p>
+                <p className="owner-bio">{t.ownerCard.bio}</p>
+                <div className="owner-meta">
+                  <button type="button" className="meta-chip" onClick={() => copyText(SITE.email)}>
+                    ✉ <span dir="ltr">{SITE.email}</span>
+                  </button>
+                  <button type="button" className="meta-chip" onClick={() => copyText(SITE.phoneDisplay)}>
+                    ☎ <span dir="ltr">{SITE.phoneDisplay}</span>
+                  </button>
+                </div>
+                <div className="owner-actions">
+                  <a
+                    className="owner-wa"
+                    href={wa('Assalam-o-Alaikum Rashid bhai, I saw your website and need assistance.')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t.ownerCard.waBtn}
+                  </a>
+                  <a
+                    className="owner-mail"
+                    href={mail('Service Inquiry - Rashid Solar', 'Assalam-o-Alaikum Muhammad Rashid,\n\nI would like to inquire about...')}
+                  >
+                    {t.ownerCard.emailBtn}
+                  </a>
+                </div>
+              </div>
+            </aside>
           </div>
         </section>
 
+        {/* INTERACTIVE SERVICES WITH SOLAR, AC & REFRIGERATOR BACKGROUND CARDS */}
         <section className="section" id="services" aria-labelledby="svc-title">
-          <p className="eyebrow dark"><span /> {t.svcEyebrow}</p>
-          <h2 id="svc-title">{t.svcTitle}</h2>
+          <div className="section-head">
+            <div>
+              <p className="eyebrow dark">
+                <span /> {t.svcEyebrow}
+              </p>
+              <h2 id="svc-title">{t.svcTitle}</h2>
+              <p className="section-sub">{t.svcSubtitle}</p>
+            </div>
+            <div className="filter-tabs" role="tablist" aria-label="Service categories">
+              {t.categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={serviceCat === cat.id}
+                  className={serviceCat === cat.id ? 'filter-tab active' : 'filter-tab'}
+                  onClick={() => setServiceCat(cat.id)}
+                >
+                  {cat.label}
+                  <span className="tab-count">{cat.count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="service-grid">
-            {t.services.map(([title, text, msg], i) => (
-              <article className="service-card" key={title}>
-                <div className="service-icon" aria-hidden="true">{icons[i]}</div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                <a href={wa(msg)} target="_blank" rel="noopener noreferrer">{t.svcCta} <span aria-hidden="true">→</span></a>
+            {filteredServices.map((svc) => (
+              <article
+                className="service-card has-bg"
+                key={svc.id}
+                style={{ '--card-bg': `url(${BG_IMAGES[svc.cat]})` }}
+              >
+                <div className="service-card-top">
+                  <div className="service-icon" aria-hidden="true">
+                    {svc.icon}
+                  </div>
+                  <span className="service-tag">{svc.tag}</span>
+                </div>
+                <h3>{svc.title}</h3>
+                <p>{svc.text}</p>
+                <div className="service-card-actions">
+                  <a className="card-wa" href={wa(svc.msg)} target="_blank" rel="noopener noreferrer">
+                    {t.svcCta} <span aria-hidden="true">→</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="card-book"
+                    onClick={() => handleSelectServiceForBooking(svc.title)}
+                  >
+                    {t.svcQuoteBtn}
+                  </button>
+                </div>
               </article>
             ))}
           </div>
         </section>
 
+        {/* INTERACTIVE SOLAR CALCULATOR & SERVICE BOOKING */}
+        <section className="section calc-section" id="calculator" aria-labelledby="calc-title">
+          <div className="calc-shell">
+            <div className="calc-header">
+              <div>
+                <p className="eyebrow dark">
+                  <span /> {t.calcEyebrow}
+                </p>
+                <h2 id="calc-title">{t.calcTitle}</h2>
+                <p className="section-sub">{t.calcLead}</p>
+              </div>
+              <div className="calc-mode-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={calcTab === 'solar'}
+                  className={calcTab === 'solar' ? 'calc-tab active' : 'calc-tab'}
+                  onClick={() => setCalcTab('solar')}
+                >
+                  ☀ {t.calcTabs.solar}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={calcTab === 'booking'}
+                  className={calcTab === 'booking' ? 'calc-tab active' : 'calc-tab'}
+                  onClick={() => setCalcTab('booking')}
+                >
+                  🛠 {t.calcTabs.booking}
+                </button>
+              </div>
+            </div>
+
+            {calcTab === 'solar' ? (
+              <div className="calc-grid">
+                <div className="calc-controls">
+                  <div className="preset-bar">
+                    <span>{t.presetsLabel}</span>
+                    {PRESETS.map((p) => (
+                      <button key={p.id} type="button" className="preset-btn" onClick={() => applyPreset(p)}>
+                        {lang === 'ur' ? p.ur : p.en}
+                      </button>
+                    ))}
+                    <button type="button" className="preset-btn ghost" onClick={resetCalc}>
+                      {t.resetBtn}
+                    </button>
+                  </div>
+
+                  <div className="appliance-list">
+                    {APPLIANCES.map((app) => {
+                      const count = quantities[app.id] || 0
+                      return (
+                        <div key={app.id} className={count > 0 ? 'appliance-row active' : 'appliance-row'}>
+                          <div className="appliance-meta">
+                            <span className="app-icon" aria-hidden="true">
+                              {app.icon}
+                            </span>
+                            <div>
+                              <strong>{lang === 'ur' ? app.ur : app.en}</strong>
+                              <small>{app.watts}W each</small>
+                            </div>
+                          </div>
+                          <div className="qty-controls">
+                            <button
+                              type="button"
+                              aria-label={`Decrease ${app.en}`}
+                              onClick={() => updateQty(app.id, -1)}
+                              disabled={count === 0}
+                            >
+                              −
+                            </button>
+                            <span className="qty-val">{count}</span>
+                            <button
+                              type="button"
+                              aria-label={`Increase ${app.en}`}
+                              onClick={() => updateQty(app.id, 1)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="calc-summary">
+                  <div className="summary-bg" style={{ backgroundImage: `url(${BG_IMAGES.solar})` }} aria-hidden="true" />
+                  <div className="summary-content">
+                    <div className="summary-metric">
+                      <span>{t.loadLabel}</span>
+                      <strong dir="ltr">{totalWatts.toLocaleString()} W</strong>
+                    </div>
+                    <div className="summary-cards">
+                      <div>
+                        <span>{t.recSystemLabel}</span>
+                        <strong dir="ltr">{systemRec.kw}</strong>
+                      </div>
+                      <div>
+                        <span>{t.panelsLabel}</span>
+                        <strong dir="ltr">~{systemRec.panels}</strong>
+                      </div>
+                      <div>
+                        <span>{t.inverterLabel}</span>
+                        <strong dir="ltr">{systemRec.inverter}</strong>
+                      </div>
+                    </div>
+                    <div className="summary-actions">
+                      <a
+                        className="primary-button"
+                        href={wa(estimateSummaryText())}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.sendEstimateWa} →
+                      </a>
+                      <a
+                        className="summary-mail"
+                        href={mail(`Solar Quote Request (${systemRec.kw})`, estimateSummaryText())}
+                      >
+                        {t.sendEstimateMail}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="booking-grid">
+                <form
+                  className="booking-form"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    window.open(wa(bookingMessageText()), '_blank', 'noopener,noreferrer')
+                  }}
+                >
+                  <label>
+                    <span>{t.bookingForm.name}</span>
+                    <input
+                      type="text"
+                      value={booking.name}
+                      onChange={(e) => setBooking((p) => ({ ...p, name: e.target.value }))}
+                      placeholder={t.bookingForm.namePh}
+                    />
+                  </label>
+                  <label>
+                    <span>{t.bookingForm.phone}</span>
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      value={booking.phone}
+                      onChange={(e) => setBooking((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder={t.bookingForm.phonePh}
+                    />
+                  </label>
+                  <label>
+                    <span>{t.bookingForm.service}</span>
+                    <select
+                      value={booking.service}
+                      onChange={(e) => setBooking((p) => ({ ...p, service: e.target.value }))}
+                    >
+                      {t.services.map((s) => (
+                        <option key={s.id} value={s.title}>
+                          {s.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>{t.bookingForm.area}</span>
+                    <select
+                      value={booking.area}
+                      onChange={(e) => setBooking((p) => ({ ...p, area: e.target.value }))}
+                    >
+                      {t.areas.map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="full-width">
+                    <span>{t.bookingForm.notes}</span>
+                    <textarea
+                      rows="3"
+                      value={booking.notes}
+                      onChange={(e) => setBooking((p) => ({ ...p, notes: e.target.value }))}
+                      placeholder={t.bookingForm.notesPh}
+                    />
+                  </label>
+                  <div className="booking-actions full-width">
+                    <button type="submit" className="primary-button">
+                      {t.bookingForm.sendWa} →
+                    </button>
+                    <a
+                      className="secondary-dark-button"
+                      href={mail(`Service Request: ${booking.service}`, bookingMessageText())}
+                    >
+                      {t.bookingForm.sendMail} ({SITE.email})
+                    </a>
+                  </div>
+                </form>
+                <div className="booking-preview">
+                  <div
+                    className="booking-preview-bg"
+                    style={{
+                      backgroundImage: `url(${
+                        booking.service.toLowerCase().includes('ac') || booking.service.includes('اے سی')
+                          ? BG_IMAGES.ac
+                          : booking.service.toLowerCase().includes('refrigerator') ||
+                              booking.service.toLowerCase().includes('fridge') ||
+                              booking.service.includes('فریج')
+                            ? BG_IMAGES.fridge
+                            : BG_IMAGES.solar
+                      })`,
+                    }}
+                    aria-hidden="true"
+                  />
+                  <div className="booking-preview-content">
+                    <span className="preview-kicker">{SITE.name}</span>
+                    <h3>{booking.service}</h3>
+                    <p>{booking.area}</p>
+                    <div className="preview-contact">
+                      <span>{SITE.owner}</span>
+                      <span dir="ltr">{SITE.phoneDisplay}</span>
+                      <span dir="ltr">{SITE.email}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* MEET MUHAMMAD RASHID + PROCESS */}
+        <section className="section about-section" id="about" aria-labelledby="about-title">
+          <div className="about-grid">
+            <div className="about-visual">
+              <img src="/images/rashid.jpg" alt={t.ownerCard.alt} loading="lazy" />
+              <div className="about-visual-caption">
+                <strong>{SITE.owner}</strong>
+                <span>{t.ownerCard.badge}</span>
+              </div>
+            </div>
+            <div className="about-copy">
+              <p className="eyebrow dark">
+                <span /> {t.aboutEyebrow}
+              </p>
+              <h2 id="about-title">{t.aboutTitle}</h2>
+              <p className="about-text">{t.aboutText}</p>
+              <ul className="about-points">
+                {t.aboutPoints.map((pt) => (
+                  <li key={pt}>{pt}</li>
+                ))}
+              </ul>
+              <div className="about-cta-row">
+                <a
+                  className="primary-button"
+                  href={wa('Assalam-o-Alaikum Muhammad Rashid, I want to book an inspection.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t.ownerCard.waBtn} →
+                </a>
+                <a className="secondary-dark-button" href={`mailto:${SITE.email}`} dir="ltr">
+                  {SITE.email}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="section dark-band" id="process" aria-labelledby="proc-title">
-          <p className="eyebrow"><span /> {t.procEyebrow}</p>
+          <p className="eyebrow">
+            <span /> {t.procEyebrow}
+          </p>
           <h2 id="proc-title">{t.procTitle}</h2>
           <ol className="steps">
-            {t.steps.map(([h, p], i) => <li key={h}><span>{i + 1}</span><h3>{h}</h3><p>{p}</p></li>)}
+            {t.steps.map(([h, p], i) => (
+              <li key={h}>
+                <span>{i + 1}</span>
+                <h3>{h}</h3>
+                <p>{p}</p>
+              </li>
+            ))}
           </ol>
         </section>
 
         <section className="section" aria-labelledby="why-title">
           <h2 id="why-title">{t.whyTitle}</h2>
           <div className="why-grid">
-            {t.why.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}
+            {t.why.map(([h, p]) => (
+              <div key={h}>
+                <h3>{h}</h3>
+                <p>{p}</p>
+              </div>
+            ))}
           </div>
         </section>
 
+        {/* INTERACTIVE COVERAGE AREAS */}
         <section className="section areas" id="areas" aria-labelledby="areas-title">
-          <p className="eyebrow dark"><span /> {t.areasEyebrow}</p>
+          <p className="eyebrow dark">
+            <span /> {t.areasEyebrow}
+          </p>
           <h2 id="areas-title">{t.areasTitle}</h2>
           <p className="areas-text">{t.areasText}</p>
-          <ul className="area-list">{t.areas.map((a) => <li key={a}>{a}</li>)}</ul>
+          <div className="area-list" role="listbox" aria-label={t.areasTitle}>
+            {t.areas.map((area, idx) => (
+              <button
+                key={area}
+                type="button"
+                role="option"
+                aria-selected={selectedArea === idx}
+                className={selectedArea === idx ? 'area-chip active' : 'area-chip'}
+                onClick={() => setSelectedArea(idx)}
+              >
+                {area}
+              </button>
+            ))}
+          </div>
+          <div className="area-status-card">
+            <div>
+              <span className="status-dot" aria-hidden="true" />
+              <p>
+                {t.areaSelectedPrefix} <strong>{activeAreaName}</strong>
+              </p>
+            </div>
+            <a
+              className="primary-button"
+              href={wa(`Hi Muhammad Rashid, I need technician visit in ${activeAreaName}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.areaBookBtn} {activeAreaName} →
+            </a>
+          </div>
           <p className="areas-note">{t.areasNote}</p>
         </section>
 
+        {/* INTERACTIVE FAQ */}
         <section className="section faq" id="faq" aria-labelledby="faq-title">
           <h2 id="faq-title">{t.faqTitle}</h2>
-          {t.faq.map(([q, a]) => (
-            <details key={q}><summary>{q}</summary><p>{a}</p></details>
-          ))}
+          <div className="faq-list">
+            {t.faq.map(([q, a], idx) => {
+              const isOpen = openFaq === idx
+              return (
+                <div className={isOpen ? 'faq-item open' : 'faq-item'} key={q}>
+                  <button
+                    type="button"
+                    className="faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  >
+                    <span>{q}</span>
+                    <span className="faq-plus" aria-hidden="true">
+                      {isOpen ? '−' : '+'}
+                    </span>
+                  </button>
+                  {isOpen && <p className="faq-answer">{a}</p>}
+                </div>
+              )
+            })}
+          </div>
         </section>
 
+        {/* CONTACT */}
         <section className="section" id="contact" aria-labelledby="contact-title">
-          <p className="eyebrow dark"><span /> {t.contactEyebrow}</p>
+          <p className="eyebrow dark">
+            <span /> {t.contactEyebrow}
+          </p>
           <h2 id="contact-title">{t.contactTitle}</h2>
           <div className="contact-grid">
-            <div><h3>{t.addrH}</h3><p>{t.addr}</p><a href={SITE.mapUrl} target="_blank" rel="noopener noreferrer">{t.map} ↗</a></div>
-            <div><h3>{t.phoneH}</h3><p><a href={`tel:+${SITE.whatsapp}`} dir="ltr">{SITE.phoneDisplay}</a></p><a href={wa('Hi!')} target="_blank" rel="noopener noreferrer">{t.whatsapp} ↗</a></div>
-            <div><h3>{t.emailH}</h3><p><a href={`mailto:${SITE.email}`} dir="ltr">{SITE.email}</a></p></div>
+            <div className="contact-card">
+              <h3>{t.addrH}</h3>
+              <p>{t.addr}</p>
+              <div className="contact-actions">
+                <a href={SITE.mapUrl} target="_blank" rel="noopener noreferrer">
+                  {t.map} ↗
+                </a>
+                <button type="button" className="copy-mini" onClick={() => copyText(t.addr)}>
+                  {t.copyBtn}
+                </button>
+              </div>
+            </div>
+
+            <div className="contact-card">
+              <h3>{t.phoneH}</h3>
+              <p>
+                <a href={`tel:+${SITE.whatsapp}`} dir="ltr">
+                  {SITE.phoneDisplay}
+                </a>
+              </p>
+              <div className="contact-actions">
+                <a href={wa('Hi Muhammad Rashid!')} target="_blank" rel="noopener noreferrer">
+                  {t.whatsapp} ↗
+                </a>
+                <button type="button" className="copy-mini" onClick={() => copyText(SITE.phoneDisplay)}>
+                  {t.copyBtn}
+                </button>
+              </div>
+            </div>
+
+            <div className="contact-card">
+              <h3>{t.emailH}</h3>
+              <p>
+                <a href={`mailto:${SITE.email}`} dir="ltr">
+                  {SITE.email}
+                </a>
+              </p>
+              <div className="contact-actions">
+                <a href={mail('Inquiry - Rashid Solar', 'Hello Muhammad Rashid,')}>
+                  {t.ownerCard.emailBtn} ↗
+                </a>
+                <button type="button" className="copy-mini" onClick={() => copyText(SITE.email)}>
+                  {t.copyBtn}
+                </button>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
       <footer>
-        <a className="footer-brand" href="#top"><span className="brand-mark" aria-hidden="true">☀</span><strong>{SITE.name}</strong></a>
-        <nav aria-label="Footer">{t.nav.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
-        <p className="copyright">© {new Date().getFullYear()} {SITE.name}, Mauripur, Karachi. {t.rights}</p>
+        <a className="footer-brand" href="#top">
+          <span className="brand-mark" aria-hidden="true">
+            ☀
+          </span>
+          <strong>
+            {SITE.name} — {SITE.owner}
+          </strong>
+        </a>
+        <nav aria-label="Footer">
+          {t.nav.map(([id, label]) => (
+            <a key={id} href={`#${id}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <p className="copyright">
+          © {new Date().getFullYear()} {SITE.name} ({SITE.email}) • Mauripur, Karachi. {t.rights}
+        </p>
       </footer>
 
-      <a className="float-wa" href={wa('Hi!')} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3A12.8 12.8 0 0 0 5.1 22.7L3 29l6.5-2a13 13 0 1 0 6.5-24Zm0 2.4a10.5 10.5 0 0 1 8.8 16.2A10.6 10.6 0 0 1 7.3 21.4l-.3-.5-3 1 1-2.9-.5-.6A10.6 10.6 0 0 1 16 5.4Zm-5 5.1c-.3 0-.7.1-1 .4-.4.4-1.2 1.2-1.2 3s1.2 3.5 1.4 3.7c.2.3 2.5 4 6.1 5.4 3 1.2 3.6 1 4.3.9.7-.1 2.2-.9 2.5-1.7.3-.8.3-1.5.2-1.7-.1-.2-.4-.3-.8-.5l-2.5-1.2c-.4-.2-.7-.3-1 .2-.3.4-1.1 1.4-1.4 1.7-.3.3-.5.3-.9.1-.4-.2-1.7-.6-3.2-2-1.2-1.1-2-2.4-2.2-2.8-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.2-.3.1-.5 0-.7l-1.2-2.9c-.2-.4-.5-.6-.9-.6Z" fill="currentColor"/></svg>
-      </a>
+      {toast && (
+        <div className="toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
 
+      {scrolled && (
+        <button
+          type="button"
+          className="back-top"
+          aria-label={t.backTop}
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        >
+          ↑
+        </button>
+      )}
+
+      <a className="float-wa" href={wa('Hi Muhammad Rashid!')} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path
+            d="M16 3A12.8 12.8 0 0 0 5.1 22.7L3 29l6.5-2a13 13 0 1 0 6.5-24Zm0 2.4a10.5 10.5 0 0 1 8.8 16.2A10.6 10.6 0 0 1 7.3 21.4l-.3-.5-3 1 1-2.9-.5-.6A10.6 10.6 0 0 1 16 5.4Zm-5 5.1c-.3 0-.7.1-1 .4-.4.4-1.2 1.2-1.2 3s1.2 3.5 1.4 3.7c.2.3 2.5 4 6.1 5.4 3 1.2 3.6 1 4.3.9.7-.1 2.2-.9 2.5-1.7.3-.8.3-1.5.2-1.7-.1-.2-.4-.3-.8-.5l-2.5-1.2c-.4-.2-.7-.3-1 .2-.3.4-1.1 1.4-1.4 1.7-.3.3-.5.3-.9.1-.4-.2-1.7-.6-3.2-2-1.2-1.1-2-2.4-2.2-2.8-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.2-.3.1-.5 0-.7l-1.2-2.9c-.2-.4-.5-.6-.9-.6Z"
+            fill="currentColor"
+          />
+        </svg>
+      </a>
     </div>
   )
 }
