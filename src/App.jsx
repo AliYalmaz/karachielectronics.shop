@@ -5,6 +5,7 @@ import {
   FAQ_ITEMS,
   GLOBAL_BRANDS,
   HOW_IT_WORKS_STEPS,
+  SITE_INFO,
   SYSTEM_CATEGORIES,
   SYSTEMS_CATALOG,
 } from './data/siteData'
@@ -43,7 +44,6 @@ export default function App() {
 
   // Consultation modal state
   const [modalMode, setModalMode] = useState(null) // null | 'call' | 'team'
-  const [callSubmitted, setCallSubmitted] = useState(false)
   const [callForm, setCallForm] = useState({ name: '', phone: '', note: '' })
 
   const activeHowStep = HOW_IT_WORKS_STEPS[howIndex]
@@ -56,19 +56,22 @@ export default function App() {
   const progressPercent = ((configStep + 1) / CONFIGURATOR_STEPS.length) * 100
 
   const estimatedQuote = useMemo(() => {
-    const propBase = configChoices.property === 'commercial' ? 9800 : 4200
+    const propBase = configChoices.property === 'commercial' ? 620000 : 285000
     const goalMult = configChoices.goal === 'monetization' ? 1.25 : 1.0
     const roofMult = configChoices.roof === 'pitched' ? 0.95 : 1.0
-    const loadAdd = configChoices.consumption === 'high' ? 3600 : 1200
-    const storageAdd = configChoices.storage === 'double' ? 3200 : 1400
+    const loadAdd = configChoices.consumption === 'high' ? 240000 : 95000
+    const storageAdd = configChoices.storage === 'double' ? 195000 : 85000
     const total = Math.round((propBase + loadAdd) * goalMult * roofMult + storageAdd)
-    const kw = configChoices.consumption === 'high' ? '15 kW' : '6 kW'
+    const kw = configChoices.consumption === 'high' ? '10 kW' : '5 kW'
     return { total, kw }
   }, [configChoices])
 
   const activeProducts = SYSTEMS_CATALOG[activeCategory] || SYSTEMS_CATALOG.residential
   const activeBrand =
     GLOBAL_BRANDS.find((b) => b.id === activeBrandId) || GLOBAL_BRANDS[2]
+
+  const waLink = (text) =>
+    `https://wa.me/${SITE_INFO.whatsapp}?text=${encodeURIComponent(text)}`
 
   const cycleHow = (dir) => {
     setHowIndex((prev) => (prev + dir + HOW_IT_WORKS_STEPS.length) % HOW_IT_WORKS_STEPS.length)
@@ -88,13 +91,16 @@ export default function App() {
     if (configStep < CONFIGURATOR_STEPS.length - 1) {
       setConfigStep((s) => s + 1)
     } else {
-      setModalMode('call')
+      const msg = `Assalam-o-Alaikum ${SITE_INFO.owner}, I used the Rashid Solar Configurator (${estimatedQuote.kw} system, approx Rs. ${estimatedQuote.total.toLocaleString()}). Please share a quote.`
+      window.open(waLink(msg), '_blank', 'noopener,noreferrer')
     }
   }
 
   const handleBookSubmit = (e) => {
     e.preventDefault()
-    setCallSubmitted(true)
+    const msg = `Assalam-o-Alaikum ${SITE_INFO.owner}, my name is ${callForm.name || 'Customer'} (${callForm.phone}). Requirement: ${callForm.note || 'Solar / AC / Refrigerator inspection'}.`
+    window.open(waLink(msg), '_blank', 'noopener,noreferrer')
+    setModalMode(null)
   }
 
   const scrollToSection = (id) => {
@@ -109,9 +115,9 @@ export default function App() {
       <header className="aero-header">
         <div className="aero-container">
           <div className="aero-header-inner">
-            <a href="#top" className="aero-logo" aria-label="Aero Solar Home">
-              <span className="aero-logo-top">AERO</span>
-              <span className="aero-logo-bottom">SOLAR</span>
+            <a href="#top" className="aero-logo" aria-label="Rashid Solar Home">
+              <span className="aero-logo-top">{SITE_INFO.brandFirst}</span>
+              <span className="aero-logo-bottom">{SITE_INFO.brandSecond}</span>
             </a>
 
             <nav className="aero-nav" aria-label="Primary Navigation">
@@ -125,10 +131,7 @@ export default function App() {
               <button
                 type="button"
                 className="aero-book-btn"
-                onClick={() => {
-                  setCallSubmitted(false)
-                  setModalMode('call')
-                }}
+                onClick={() => setModalMode('call')}
               >
                 <span>Book a call</span>
                 <span aria-hidden="true">↗</span>
@@ -160,7 +163,6 @@ export default function App() {
                 className="aero-lime-btn"
                 onClick={() => {
                   setMobileMenuOpen(false)
-                  setCallSubmitted(false)
                   setModalMode('call')
                 }}
               >
@@ -178,7 +180,7 @@ export default function App() {
             <div>
               <div className="aero-warranty-card">
                 <div className="aero-warranty-num">10+</div>
-                <div className="aero-warranty-label">Years of full warranty</div>
+                <div className="aero-warranty-label">Years of hands-on experience</div>
               </div>
             </div>
 
@@ -187,14 +189,14 @@ export default function App() {
               <br />
               FOR HOMES AND
               <br />
-              ENTERPRISES
+              SHOPS IN KARACHI
             </h1>
 
             <div className="aero-hero-right">
               <p className="aero-hero-desc">
-                We design and deploy advanced digital solar solutions for commercial
-                enterprises, shifting global frameworks toward intelligent, complete
-                smart power independence.
+                Complete solar installation, hybrid inverter repair, panel washing,
+                AC servicing, and refrigerator care — personally supervised by{' '}
+                {SITE_INFO.owner} in Mauripur, Karachi.
               </p>
               <button
                 type="button"
@@ -218,7 +220,7 @@ export default function App() {
                 <div>
                   <div className="aero-hero-stat-num">-90%</div>
                   <div className="aero-hero-stat-copy">
-                    Average drop in standard commercial power costs.
+                    Cut monthly K-Electric bills with smart hybrid solar.
                   </div>
                 </div>
                 <button
@@ -230,7 +232,7 @@ export default function App() {
                 </button>
               </div>
               <div className="aero-hero-stat-portrait">
-                <img src="/images/rashid.jpg" alt="Aero Solar lead engineer" />
+                <img src="/images/rashid.jpg" alt="Muhammad Rashid — Founder of Rashid Solar" />
               </div>
             </div>
           </div>
@@ -250,8 +252,8 @@ export default function App() {
             </h2>
             <div />
             <p className="aero-how-sub">
-              We design next-generation solar architecture for industries. We deploy
-              intelligent smart grids for total energy autonomy.
+              Direct rooftop inspection, Tier-1 solar architecture, and same-day AC
+              &amp; refrigerator service across Mauripur and Karachi.
             </p>
           </div>
 
@@ -302,36 +304,36 @@ export default function App() {
           <div className="aero-grid-3 aero-stats-row">
             <div className="aero-metrics-list">
               <div>
-                <div className="aero-metric-val">3.8 Yrs</div>
-                <div className="aero-metric-label">Average commercial project payback period.</div>
+                <div className="aero-metric-val">3.2 Yrs</div>
+                <div className="aero-metric-label">Average Karachi solar system payback period.</div>
               </div>
               <div>
                 <div className="aero-metric-val">25+ Yrs</div>
-                <div className="aero-metric-label">Guaranteed lifespan of hardware infrastructure.</div>
+                <div className="aero-metric-label">Tier-1 solar panel performance lifespan.</div>
               </div>
               <div>
-                <div className="aero-metric-val">&lt;24 Hrs</div>
-                <div className="aero-metric-label">Turnaround time for tailored commercial estimates.</div>
+                <div className="aero-metric-val">Same-Day</div>
+                <div className="aero-metric-label">Doorstep visits across Mauripur &amp; Karachi.</div>
               </div>
             </div>
 
             <div className="aero-team-copy-col">
               <h3 className="aero-team-heading">
-                DRIVING GLOBAL ENERGY INDEPENDENCE
+                SERVING MAURIPUR &amp; KARACHI
                 <br />
-                PASSIONATE ABOUT SOLAR ADOPTION.
+                DIRECT WORK BY MUHAMMAD RASHID.
               </h3>
               <p className="aero-team-desc">
-                We design next-generation solar architecture for top commercial
-                industries, shifting global brands toward smart, high-performance and
-                absolute independence.
+                No middleman markups. Every solar installation, inverter repair, AC
+                service, and refrigerator check is handled with honest pricing and
+                practical experience.
               </p>
               <button
                 type="button"
                 className="aero-dark-btn"
                 onClick={() => setModalMode('team')}
               >
-                MEET THE TEAM
+                MEET RASHID
               </button>
             </div>
 
@@ -343,8 +345,8 @@ export default function App() {
                   </span>
                 ))}
               </div>
-              <div className="aero-experts-count">52 ENERGY EXPERTS</div>
-              <div className="aero-experts-sub">Are ready to assist you</div>
+              <div className="aero-experts-count">KARACHI DOORSTEP TEAM</div>
+              <div className="aero-experts-sub">Ready to assist you today</div>
             </div>
           </div>
         </div>
@@ -395,7 +397,7 @@ export default function App() {
                 >
                   {configStep < CONFIGURATOR_STEPS.length - 1
                     ? 'Next Step'
-                    : 'Request Detailed Quote →'}
+                    : 'Send Estimate on WhatsApp →'}
                 </button>
               </div>
 
@@ -419,14 +421,14 @@ export default function App() {
               ) : (
                 <div className="aero-config-estimate-box">
                   <div className="aero-eyebrow" style={{ marginBottom: 0 }}>
-                    RECOMMENDED TURNKEY PACKAGE ({estimatedQuote.kw})
+                    RECOMMENDED RASHID SOLAR PACKAGE ({estimatedQuote.kw})
                   </div>
                   <div className="aero-config-estimate-price">
-                    ${estimatedQuote.total.toLocaleString()}
+                    Rs. {estimatedQuote.total.toLocaleString()}
                   </div>
                   <div className="aero-option-sub" style={{ opacity: 1, color: 'var(--muted)' }}>
-                    Includes Tier 1 monocrystalline array, smart hybrid inverter, LiFePO4
-                    battery storage, mounting hardware &amp; full commissioning.
+                    Estimated turnkey setup with Tier-1 solar panels, hybrid inverter,
+                    battery backup, galvanized structure &amp; installation in Karachi.
                   </div>
                 </div>
               )}
@@ -435,11 +437,11 @@ export default function App() {
             <div className="aero-config-visual">
               <img
                 src="/images/configurator-villa.jpg"
-                alt="Modern solar-powered architecture"
+                alt="Modern solar-powered home"
               />
               <div className="aero-config-overlay">
                 <div className="aero-config-overlay-label">
-                  INTEGRATED SOLAR COST CONFIGURATOR &amp; EFFICIENCY ANALYTICS
+                  RASHID SOLAR COST CONFIGURATOR &amp; LOAD PLANNER
                 </div>
                 <div className="aero-config-progress-row">
                   <span>{currentConfigStep.step}</span>
@@ -465,15 +467,15 @@ export default function App() {
               <div>
                 <div className="aero-eyebrow">SOLUTIONS</div>
                 <h3 className="aero-solutions-subtitle">
-                  INNOVATION
+                  SOLAR, AC &amp;
                   <br />
-                  AUTOMATION
+                  REFRIGERATION
                 </h3>
               </div>
 
               <p className="aero-solutions-note">
-                Our engineering team designs and deploys fully optimized, turnkey solar
-                infrastructure packages tailored for next-generation energy autonomy.
+                Turnkey solar packages, inverter diagnostics, split AC gas &amp; master
+                servicing, and refrigerator repair across Mauripur &amp; Karachi.
               </p>
             </div>
 
@@ -630,19 +632,17 @@ export default function App() {
               <div>
                 <div className="aero-faq-cta-title">STILL HAVE QUESTIONS?</div>
                 <p className="aero-faq-cta-copy">
-                  Our engineering team is ready to provide a full technical consultation
-                  regarding your specific roof architecture.
+                  Message {SITE_INFO.owner} directly for a quick roof estimate, inverter
+                  check, AC service, or refrigerator repair in Karachi.
                 </p>
-                <button
-                  type="button"
+                <a
+                  href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I have a question about Rashid Solar services.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="aero-lime-btn"
-                  onClick={() => {
-                    setCallSubmitted(false)
-                    setModalMode('call')
-                  }}
                 >
-                  CONTACT AN EXPERT →
-                </button>
+                  CONTACT ON WHATSAPP →
+                </a>
               </div>
             </div>
 
@@ -674,8 +674,8 @@ export default function App() {
         <div className="aero-container">
           <div className="aero-footer-top">
             <p className="aero-footer-mission">
-              WE DESIGN AND INSTALL TURNKEY SOLAR SYSTEMS FOR HOMES AND BUSINESSES,
-              CUTTING YOUR BILLS AND BRINGING LASTING ENERGY INDEPENDENCE.
+              RASHID SOLAR DESIGNS AND INSTALLS TURNKEY SOLAR SYSTEMS, INVERTERS, AC
+              SERVICES &amp; REFRIGERATOR REPAIRS ACROSS MAURIPUR AND KARACHI.
             </p>
 
             <div>
@@ -689,48 +689,55 @@ export default function App() {
             </div>
 
             <div>
-              <div className="aero-footer-col-title">SOCIAL</div>
+              <div className="aero-footer-col-title">CONNECT</div>
               <ul className="aero-footer-links">
-                <li><a href="#top">INSTAGRAM</a></li>
-                <li><a href="#top">YOUTUBE</a></li>
-                <li><a href="#top">TELEGRAM</a></li>
-                <li><a href="#top">LINKEDIN</a></li>
-                <li><a href="#top">FACEBOOK</a></li>
+                <li>
+                  <a
+                    href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}!`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WHATSAPP
+                  </a>
+                </li>
+                <li><a href={`tel:+${SITE_INFO.whatsapp}`}>CALL DIRECT</a></li>
+                <li><a href={`mailto:${SITE_INFO.email}`}>EMAIL GMAIL</a></li>
+                <li><a href="#configurator">ESTIMATOR</a></li>
               </ul>
             </div>
 
             <div>
-              <div className="aero-footer-col-title">CATALOG</div>
+              <div className="aero-footer-col-title">SOLUTIONS</div>
               <ul className="aero-footer-links">
                 <li>
                   <button type="button" onClick={() => scrollToSection('solutions')}>
-                    AERO BASE
+                    RASHID 3KW BASE
                   </button>
                 </li>
                 <li>
                   <button type="button" onClick={() => scrollToSection('solutions')}>
-                    AERO SMART
+                    RASHID 5KW SMART
                   </button>
                 </li>
                 <li>
                   <button type="button" onClick={() => scrollToSection('solutions')}>
-                    AERO PRO
+                    RASHID 10KW PRO
                   </button>
                 </li>
                 <li>
                   <button type="button" onClick={() => scrollToSection('solutions')}>
-                    AERO SYSTEMS ↗
+                    AC &amp; FRIDGE CARE ↗
                   </button>
                 </li>
               </ul>
             </div>
 
             <div>
-              <div className="aero-footer-col-title">SERVICES</div>
+              <div className="aero-footer-col-title">PAYMENTS</div>
               <ul className="aero-footer-links">
-                <li><a href="#faq">GREEN TARIFF</a></li>
-                <li><a href="#faq">LEGAL DOCS</a></li>
-                <li><a href="#configurator">GRID CONNECTION</a></li>
+                <li><span>EASYPAISA: {SITE_INFO.easypaisa}</span></li>
+                <li><span>MEEZAN: {SITE_INFO.meezanBank}</span></li>
+                <li><span>TITLE: {SITE_INFO.owner.toUpperCase()}</span></li>
               </ul>
             </div>
           </div>
@@ -738,13 +745,13 @@ export default function App() {
           <div className="aero-footer-mid">
             <div>
               <div className="aero-footer-contact">
-                <div>HELLO@AEROSOLAR.COM</div>
-                <div>+380 440 00 00 00</div>
-                <div>KYIV REGION UKRAINE</div>
+                <div>{SITE_INFO.email.toUpperCase()}</div>
+                <div>{SITE_INFO.phoneDisplay}</div>
+                <div>{SITE_INFO.address.toUpperCase()}</div>
               </div>
               <div className="aero-footer-legal">
-                <a href="#top">PRIVACY POLICY</a>
-                <a href="#top">PUBLIC OFFER</a>
+                <a href="#faq">WARRANTY &amp; SUPPORT</a>
+                <a href="#configurator">COST ESTIMATOR</a>
               </div>
             </div>
 
@@ -756,13 +763,13 @@ export default function App() {
               >
                 Back to top ↑
               </button>
-              <span className="aero-copyright">© 2026 AERO SOLAR</span>
+              <span className="aero-copyright">© 2026 RASHID SOLAR</span>
             </div>
           </div>
 
           <div className="aero-footer-wordmark" aria-hidden="true">
-            <span className="is-white">AERO</span>
-            <span className="is-lime">SOLAR</span>
+            <span className="is-white">{SITE_INFO.brandFirst}</span>
+            <span className="is-lime">{SITE_INFO.brandSecond}</span>
           </div>
         </div>
       </footer>
@@ -778,7 +785,9 @@ export default function App() {
           <div className="aero-modal" onClick={(e) => e.stopPropagation()}>
             <div className="aero-modal-head">
               <strong style={{ fontSize: 15, textTransform: 'uppercase' }}>
-                {modalMode === 'team' ? 'Aero Solar Engineering Team' : 'Book a Call'}
+                {modalMode === 'team'
+                  ? `Muhammad Rashid — ${SITE_INFO.brandFirst} ${SITE_INFO.brandSecond}`
+                  : 'Book a Visit on WhatsApp'}
               </strong>
               <button
                 type="button"
@@ -793,47 +802,28 @@ export default function App() {
             {modalMode === 'team' ? (
               <div style={{ display: 'grid', gap: 14 }}>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)', lineHeight: 1.5 }}>
-                  Our 52 certified solar architects, electrical engineers, and grid
-                  automation specialists deliver turnkey residential and commercial
-                  installations.
+                  Based in {SITE_INFO.address}. Hands-on specialist in solar systems,
+                  hybrid inverters, split &amp; window ACs, and refrigerators.
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <img
                     src="/images/rashid.jpg"
-                    alt="Lead Engineer"
+                    alt={SITE_INFO.owner}
                     style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover' }}
                   />
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>LEAD ENGINEERING DESK</div>
+                    <div style={{ fontWeight: 700, fontSize: 13 }}>{SITE_INFO.owner.toUpperCase()}</div>
                     <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                      Tier 1 Certified Infrastructure • 24h Estimate Turnaround
+                      {SITE_INFO.phoneDisplay} • {SITE_INFO.email}
                     </div>
                   </div>
                 </div>
                 <button
                   type="button"
                   className="aero-lime-btn"
-                  onClick={() => {
-                    setCallSubmitted(false)
-                    setModalMode('call')
-                  }}
+                  onClick={() => setModalMode('call')}
                 >
-                  Schedule Consultation →
-                </button>
-              </div>
-            ) : callSubmitted ? (
-              <div style={{ display: 'grid', gap: 14 }}>
-                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>
-                  Thank you, <strong>{callForm.name || 'Partner'}</strong>. An Aero Solar
-                  engineer will reach out within 24 hours with a tailored roof &amp; load
-                  assessment.
-                </p>
-                <button
-                  type="button"
-                  className="aero-dark-btn"
-                  onClick={() => setModalMode(null)}
-                >
-                  Done
+                  Book a Visit →
                 </button>
               </div>
             ) : (
@@ -849,20 +839,20 @@ export default function App() {
                 <input
                   type="tel"
                   required
-                  placeholder="Phone Number"
+                  placeholder="Phone / WhatsApp (e.g. 0300 1234567)"
                   className="aero-config-input"
                   value={callForm.phone}
                   onChange={(e) => setCallForm((p) => ({ ...p, phone: e.target.value }))}
                 />
                 <input
                   type="text"
-                  placeholder="Project Type (Home / Enterprise)"
+                  placeholder="Service Needed (Solar / Inverter / AC / Fridge) & Area"
                   className="aero-config-input"
                   value={callForm.note}
                   onChange={(e) => setCallForm((p) => ({ ...p, note: e.target.value }))}
                 />
                 <button type="submit" className="aero-lime-btn">
-                  Confirm Call Request →
+                  Send via WhatsApp →
                 </button>
               </form>
             )}
