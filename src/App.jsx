@@ -1,25 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-
-const SITE = {
-  name: 'Rashid Solar',
-  owner: 'Muhammad Rashid',
-  whatsapp: '923008868819',
-  phoneDisplay: '+92 300 8868819',
-  easypaisa: '03008868819',
-  meezanBank: '99840112278250',
-  email: 'Muhammad.Rashid@gmail.com',
-  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Musharaf+Colony+Hawks+Bay+Road+Mauripur+Karachi',
-}
-
-const BG_IMAGES = {
-  solar: '/images/bg-solar.jpg',
-  ac: '/images/bg-ac.jpg',
-  fridge: '/images/bg-fridge.jpg',
-}
-
-const wa = (text) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`
-const mail = (subject, body) =>
-  `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+import AdminPanel from './components/AdminPanel'
+import { BG_IMAGES, loadCmsConfig, saveCmsConfig } from './data/siteData'
 
 const APPLIANCES = [
   { id: 'fans', watts: 80, defaultQty: 4, en: 'Ceiling Fans', ur: 'سیلنگ فین', icon: '🌀' },
@@ -44,19 +25,18 @@ const T = {
     brandSecond: ' Solar',
     nav: [
       ['services', 'Services'],
-      ['calculator', 'Estimator'],
+      ['estimator', 'Estimator'],
       ['about', 'Rashid'],
       ['payments', 'Payments'],
       ['areas', 'Areas'],
       ['contact', 'Contact'],
     ],
+    adminBtn: 'Admin',
     call: 'Call Now',
     whatsapp: 'WhatsApp Us',
     eyebrow: 'Mauripur, Hawks Bay Road, Karachi',
-    h1: 'Solar, AC & Refrigerator Specialists in Karachi.',
-    lead: 'Complete solar installation, hybrid inverter repair, panel washing, split & window AC servicing, and refrigerator repair at your doorstep — personally supervised by Muhammad Rashid.',
     cta1: 'Free Quote on WhatsApp',
-    cta2: 'Explore Services',
+    cta2: 'Payments',
     heroModes: [
       { id: 'solar', icon: '☀', label: 'Solar & Inverters', badge: 'Solar Power Systems', note: 'Rooftop solar panels, hybrid inverters & panel washing' },
       { id: 'ac', icon: '❄', label: 'AC Repair & Gas', badge: 'Air Conditioning', note: 'Split & window AC master service, kit repair & gas refill' },
@@ -69,7 +49,6 @@ const T = {
     ],
     ownerCard: {
       badge: 'Founder & Lead Technician',
-      name: 'Muhammad Rashid',
       location: 'Musharaf Colony, Mauripur, Karachi',
       bio: 'Hands-on specialist in solar systems, inverters, ACs, and refrigerators.',
       alt: 'Muhammad Rashid in his Karachi workshop surrounded by solar panels, air conditioners, and a refrigerator',
@@ -108,74 +87,18 @@ const T = {
     svcTitle: 'Interactive Services',
     svcSubtitle: 'Filter by category to explore solar, AC, and refrigerator services with direct WhatsApp quotes or instant booking.',
     categories: [
-      { id: 'all', label: 'All Services', count: 6 },
-      { id: 'solar', label: 'Solar & Inverter', count: 4 },
-      { id: 'ac', label: 'AC Service', count: 1 },
-      { id: 'fridge', label: 'Refrigerators', count: 1 },
+      { id: 'all', label: 'All Services' },
+      { id: 'solar', label: 'Solar & Inverter' },
+      { id: 'ac', label: 'AC Service' },
+      { id: 'fridge', label: 'Refrigerators' },
     ],
     svcCta: 'Ask on WhatsApp',
     svcQuoteBtn: 'Estimate / Book',
-    services: [
-      {
-        id: 'solar-install',
-        cat: 'solar',
-        icon: '☀',
-        tag: 'Solar',
-        title: 'Solar Installation',
-        text: 'Complete solar system design and installation for homes, shops and offices — panels, heavy-duty structure, DC/AC wiring and inverter setup.',
-        msg: 'Hi Rashid, I want a solar installation quote.',
-      },
-      {
-        id: 'inverter-repair',
-        cat: 'solar',
-        icon: '⚡',
-        tag: 'Inverter',
-        title: 'Inverter Repair & Setup',
-        text: 'Hybrid & solar inverter fault finding, board repair, replacement and new installation with proper battery and load matching.',
-        msg: 'Hi Rashid, I need inverter repair or installation.',
-      },
-      {
-        id: 'panel-wash',
-        cat: 'solar',
-        icon: '✦',
-        tag: 'Maintenance',
-        title: 'Solar Panel Wash',
-        text: 'Professional soft-brush panel cleaning to remove coastal dust and grime so your solar array produces peak output every day.',
-        msg: 'Hi Rashid, I want to book solar panel washing.',
-      },
-      {
-        id: 'solar-repair',
-        cat: 'solar',
-        icon: '⚙',
-        tag: 'Diagnostics',
-        title: 'Solar System Repair',
-        text: 'Troubleshooting low voltage output, MC4 connectors, breakers, charge controllers and wiring faults safely.',
-        msg: 'Hi Rashid, my solar system needs repair.',
-      },
-      {
-        id: 'ac-service',
-        cat: 'ac',
-        icon: '❄',
-        tag: 'Cooling • AC',
-        title: 'AC Repair, Gas & Service',
-        text: 'Master pressure wash servicing, R22/R410A/R32 gas charging, compressor & kit repair for inverter, split and window ACs.',
-        msg: 'Hi Rashid, I need AC repair or gas service.',
-      },
-      {
-        id: 'fridge-repair',
-        cat: 'fridge',
-        icon: '🧊',
-        tag: 'Refrigeration',
-        title: 'Refrigerator & Freezer Repair',
-        text: 'Doorstep diagnostics, compressor replacement, gas refilling, thermostat & inverter board repair for fridges and deep freezers.',
-        msg: 'Hi Rashid, I need refrigerator or deep freezer repair.',
-      },
-    ],
     calcEyebrow: 'Interactive Tool',
-    calcTitle: 'Solar Load Calculator & Quick Booking',
+    calcTitle: 'Solar Load Estimator & Quick Booking',
     calcLead: 'Estimate the right solar capacity for your appliances in seconds, or send a direct service booking to Muhammad Rashid.',
     calcTabs: {
-      solar: 'Solar Load Calculator',
+      solar: 'Solar Load Estimator',
       booking: 'Quick Service Booking',
     },
     presetsLabel: 'Quick presets:',
@@ -211,7 +134,7 @@ const T = {
     procEyebrow: 'Simple Process',
     procTitle: 'How It Works',
     steps: [
-      ['Message or book online', 'Pick your service or use our calculator to send details via WhatsApp or Gmail.'],
+      ['Message or book online', 'Pick your service or use our estimator to send details via WhatsApp or Gmail.'],
       ['Inspection & clear quote', 'We inspect the solar, AC, or refrigerator issue and confirm the exact cost before starting.'],
       ['Work done right', 'Our technician completes the job cleanly and shares tips to keep your equipment running longer.'],
     ],
@@ -249,32 +172,7 @@ const T = {
     areaBookBtn: 'Book visit in',
     areasNote: 'Not listed? Message us your location — we cover most Karachi neighborhoods.',
     faqTitle: 'Frequently Asked Questions',
-    faq: [
-      [
-        'How much does solar installation cost in Karachi?',
-        'Price depends on your appliance load, inverter capacity, and battery choice. Use our Solar Load Calculator above and send the summary on WhatsApp or Gmail for an exact quote.',
-      ],
-      [
-        'Do you repair refrigerators and deep freezers at home?',
-        'Yes! We handle gas charging, compressor replacement, thermostat issues, fan motors, and inverter PCB faults for single-door, double-door, and deep freezers at your doorstep.',
-      ],
-      [
-        'How can I pay for services or advance bookings?',
-        `You can pay via Easypaisa (${SITE.easypaisa}) or Meezan Bank (${SITE.meezanBank}) under Muhammad Rashid, or cash on completion, and share the receipt on WhatsApp.`,
-      ],
-      [
-        'Why should I wash my solar panels regularly?',
-        'Karachi dust and sea breeze residue block sunlight on the glass. Regular soft washing restores lost power output and keeps panels efficient.',
-      ],
-      [
-        'Do you service both inverter and non-inverter ACs?',
-        'Yes, we service and repair all major split, inverter, and window AC brands — including master wash, leakage check, and refrigerant gas refilling.',
-      ],
-    ],
-    contactEyebrow: 'Get In Touch',
-    contactTitle: 'Contact Muhammad Rashid',
     addrH: 'Workshop Address',
-    addr: 'Musharaf Colony, Hawks Bay Road, Mauripur, Karachi',
     map: 'Open in Google Maps',
     phoneH: 'Call / WhatsApp',
     emailH: 'Gmail / Email',
@@ -291,19 +189,18 @@ const T = {
     brandSecond: ' سولر',
     nav: [
       ['services', 'خدمات'],
-      ['calculator', 'کیلکولیٹر'],
+      ['estimator', 'کیلکولیٹر'],
       ['about', 'راشد'],
       ['payments', 'ادائیگی'],
       ['areas', 'علاقے'],
       ['contact', 'رابطہ'],
     ],
+    adminBtn: 'ایڈمن',
     call: 'ابھی کال کریں',
     whatsapp: 'واٹس ایپ کریں',
     eyebrow: 'مواری پور، ہاکس بے روڈ، کراچی',
-    h1: 'کراچی میں سولر، اے سی اور فریج کی ماہر سروس۔',
-    lead: 'مکمل سولر انسٹالیشن، ہائبرڈ انورٹر ریپئرنگ، پینل واش، اسپلٹ اور ونڈو اے سی سروس، اور ریفریجریٹر کی مرمت آپ کے دروازے پر — محمد راشد کی براہِ راست نگرانی میں۔',
     cta1: 'واٹس ایپ پر مفت کوٹیشن',
-    cta2: 'خدمات دیکھیں',
+    cta2: 'ادائیگی',
     heroModes: [
       { id: 'solar', icon: '☀', label: 'سولر اور انورٹر', badge: 'سولر پاور سسٹم', note: 'روف ٹاپ سولر، ہائبرڈ انورٹر اور پینل کی صفائی' },
       { id: 'ac', icon: '❄', label: 'اے سی اور گیس', badge: 'ایئر کنڈیشننگ', note: 'اسپلٹ اور ونڈو اے سی سروس، کٹ مرمت اور گیس فلنگ' },
@@ -316,7 +213,6 @@ const T = {
     ],
     ownerCard: {
       badge: 'بانی اور لیڈ ٹیکنیشن',
-      name: 'محمد راشد',
       location: 'مشرف کالونی، مواری پور، کراچی',
       bio: 'سولر سسٹم، ہائبرڈ انورٹر، اے سی اور ریفریجریٹر کی مرمت کے ماہر۔',
       alt: 'محمد راشد اپنی کراچی ورکشاپ میں سولر پینلز، اے سی اور فریج کے ساتھ موجود ہیں',
@@ -355,69 +251,13 @@ const T = {
     svcTitle: 'ہماری خدمات',
     svcSubtitle: 'سولر، اے سی اور ریفریجریٹر کی خدمات دیکھنے کے لیے کیٹیگری منتخب کریں۔',
     categories: [
-      { id: 'all', label: 'تمام خدمات', count: 6 },
-      { id: 'solar', label: 'سولر اور انورٹر', count: 4 },
-      { id: 'ac', label: 'اے سی سروس', count: 1 },
-      { id: 'fridge', label: 'ریفریجریٹر', count: 1 },
+      { id: 'all', label: 'تمام خدمات' },
+      { id: 'solar', label: 'سولر اور انورٹر' },
+      { id: 'ac', label: 'اے سی سروس' },
+      { id: 'fridge', label: 'ریفریجریٹر' },
     ],
     svcCta: 'واٹس ایپ پر پوچھیں',
     svcQuoteBtn: 'بُک / اندازہ کریں',
-    services: [
-      {
-        id: 'solar-install',
-        cat: 'solar',
-        icon: '☀',
-        tag: 'سولر',
-        title: 'سولر انسٹالیشن',
-        text: 'گھروں، دکانوں اور دفاتر کے لیے مکمل سولر سسٹم ڈیزائننگ اور انسٹالیشن — پینلز، مضبوط اسٹرکچر، وائرنگ اور انورٹر سیٹ اپ۔',
-        msg: 'السلام علیکم راشد بھائی، مجھے سولر انسٹالیشن کی کوٹیشن چاہیے۔',
-      },
-      {
-        id: 'inverter-repair',
-        cat: 'solar',
-        icon: '⚡',
-        tag: 'انورٹر',
-        title: 'انورٹر ریپئرنگ اور سیٹ اپ',
-        text: 'ہائبرڈ اور سولر انورٹر کی خرابی کی تشخیص، مرمت، تبدیلی اور بیٹری و لوڈ کے مطابق نیا سیٹ اپ۔',
-        msg: 'السلام علیکم راشد بھائی، مجھے انورٹر کی ریپئرنگ یا انسٹالیشن چاہیے۔',
-      },
-      {
-        id: 'panel-wash',
-        cat: 'solar',
-        icon: '✦',
-        tag: 'صفائی',
-        title: 'سولر پینل واش',
-        text: 'سمندری ہوا اور مٹی صاف کرنے کے لیے پروفیشنل صفائی تاکہ آپ کا سولر سسٹم روزانہ بہترین بجلی بنائے۔',
-        msg: 'السلام علیکم راشد بھائی، مجھے سولر پینل واش بُک کرنا ہے۔',
-      },
-      {
-        id: 'solar-repair',
-        cat: 'solar',
-        icon: '⚙',
-        tag: 'مرمت',
-        title: 'سولر سسٹم کی مرمت',
-        text: 'کم پیداوار، کنیکٹرز، بریکر، چارج کنٹرولر اور وائرنگ کے مسائل کا محفوظ اور پائیدار حل۔',
-        msg: 'السلام علیکم راشد بھائی، میرے سولر سسٹم کی مرمت کرانی ہے۔',
-      },
-      {
-        id: 'ac-service',
-        cat: 'ac',
-        icon: '❄',
-        tag: 'کولنگ • اے سی',
-        title: 'اے سی ریپئرنگ، گیس اور سروس',
-        text: 'اسپلٹ، انورٹر اور ونڈو اے سی کی ماسٹر سروس، R22/R410A/R32 گیس فلنگ، کٹ اور کمپریسر کی مرمت۔',
-        msg: 'السلام علیکم راشد بھائی، مجھے اے سی سروس یا گیس فلنگ چاہیے۔',
-      },
-      {
-        id: 'fridge-repair',
-        cat: 'fridge',
-        icon: '🧊',
-        tag: 'ریفریجریشن',
-        title: 'فریج اور ڈیپ فریزر ریپئرنگ',
-        text: 'گھر بیٹھے فریج اور ڈیپ فریزر کی چیکنگ، کمپریسر کی تبدیلی، گیس چارجنگ، تھرموسٹیٹ اور انورٹر کارڈ کی مرمت۔',
-        msg: 'السلام علیکم راشد بھائی، مجھے فریج یا ڈیپ فریزر کی مرمت کرانی ہے۔',
-      },
-    ],
     calcEyebrow: 'انٹرایکٹو ٹول',
     calcTitle: 'سولر لوڈ کیلکولیٹر اور فوری بُکنگ',
     calcLead: 'اپنے گھر کے آلات کے مطابق سولر سسٹم کا اندازہ لگائیں یا براہِ راست محمد راشد کو سروس کی درخواست بھیجیں۔',
@@ -496,32 +336,7 @@ const T = {
     areaBookBtn: 'وزٹ بُک کریں:',
     areasNote: 'آپ کا علاقہ فہرست میں نہیں؟ ہمیں پیغام کریں — ہم کراچی کے زیادہ تر علاقوں میں سروس دیتے ہیں۔',
     faqTitle: 'اکثر پوچھے جانے والے سوالات',
-    faq: [
-      [
-        'کراچی میں سولر انسٹالیشن کتنے کی ہوتی ہے؟',
-        'قیمت آپ کے لوڈ، انورٹر اور بیٹری کے انتخاب پر منحصر ہے۔ اوپر دیے گئے سولر لوڈ کیلکولیٹر سے حساب لگائیں اور واٹس ایپ یا ای میل پر کوٹیشن حاصل کریں۔',
-      ],
-      [
-        'کیا آپ گھر پر فریج اور ڈیپ فریزر کی مرمت کرتے ہیں؟',
-        'جی ہاں! ہم گھر پر آ کر فریج اور ڈیپ فریزر کی گیس چارجنگ، کمپریسر تبدیلی، تھرموسٹیٹ اور انورٹر کارڈ کی مرمت کرتے ہیں۔',
-      ],
-      [
-        'سروس یا ایڈوانس کی ادائیگی کیسے کی جا سکتی ہے؟',
-        `آپ محمد راشد کے نام ایزی پیسہ (${SITE.easypaisa}) یا میزان بینک (${SITE.meezanBank}) میں ادائیگی کر کے اسکرین شاٹ واٹس ایپ کر سکتے ہیں۔`,
-      ],
-      [
-        'سولر پینلز کی باقاعدہ صفائی کیوں ضروری ہے؟',
-        'کراچی کی مٹی اور سمندری نمی پینلز پر جم کر دھوپ روکتی ہے۔ باقاعدہ صفائی سے سسٹم کی بجلی کی پیداوار برقرار رہتی ہے۔',
-      ],
-      [
-        'کیا آپ انورٹر اور سادہ دونوں اے سی ٹھیک کرتے ہیں؟',
-        'جی ہاں، ہم ہر برانڈ کے اسپلٹ، انورٹر اور ونڈو اے سی کی ماسٹر واش، لیکج چیک اور گیس فلنگ کرتے ہیں۔',
-      ],
-    ],
-    contactEyebrow: 'رابطہ کریں',
-    contactTitle: 'محمد راشد سے رابطہ',
     addrH: 'ورکشاپ کا پتہ',
-    addr: 'مشرف کالونی، ہاکس بے روڈ، مواری پور، کراچی',
     map: 'گوگل میپس میں کھولیں',
     phoneH: 'کال / واٹس ایپ',
     emailH: 'جی میل / ای میل',
@@ -542,6 +357,8 @@ const recommendSystem = (watts) => {
 }
 
 export default function App() {
+  const [cms, setCms] = useState(() => loadCmsConfig())
+  const [adminOpen, setAdminOpen] = useState(false)
   const [lang, setLang] = useState(() => {
     try {
       return localStorage.getItem('lang') || 'en'
@@ -571,6 +388,39 @@ export default function App() {
   const [toast, setToast] = useState('')
 
   const t = T[lang]
+  const site = cms.site
+  const wa = (text) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`
+  const mail = (subject, body) =>
+    `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+
+  const showToast = (msg) => {
+    setToast(msg)
+    window.setTimeout(() => setToast(''), 2800)
+  }
+
+  const updateCms = (next) => {
+    setCms(next)
+    saveCmsConfig(next)
+  }
+
+  const scrollToSection = (id) => {
+    setMenuOpen(false)
+    if (id === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }
+
+  // Strip any #hash (like #calculator) from the URL cleanly on initial load
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -589,7 +439,7 @@ export default function App() {
       (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
       { rootMargin: '-38% 0px -55% 0px' },
     )
-    ;['services', 'calculator', 'about', 'payments', 'areas', 'contact'].forEach((id) => {
+    ;['services', 'estimator', 'about', 'payments', 'areas', 'contact'].forEach((id) => {
       const el = document.getElementById(id)
       el && sectionIo.observe(el)
     })
@@ -607,7 +457,12 @@ export default function App() {
     )
     document.querySelectorAll('.reveal').forEach((el) => revealIo.observe(el))
 
-    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false)
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        setAdminOpen(false)
+      }
+    }
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('scroll', onScroll)
@@ -615,7 +470,7 @@ export default function App() {
       sectionIo.disconnect()
       revealIo.disconnect()
     }
-  }, [lang, serviceCat, calcTab])
+  }, [lang, serviceCat, calcTab, cms.services.length])
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
@@ -634,13 +489,75 @@ export default function App() {
   const systemRec = useMemo(() => recommendSystem(totalWatts), [totalWatts])
   const loadPercent = Math.min(100, Math.round((totalWatts / 8000) * 100))
 
+  const mappedServices = useMemo(
+    () =>
+      cms.services.map((s) => ({
+        ...s,
+        title: lang === 'ur' ? s.titleUr || s.titleEn : s.titleEn,
+        text: lang === 'ur' ? s.textUr || s.textEn : s.textEn,
+        tag: lang === 'ur' ? s.tagUr || s.tagEn : s.tagEn,
+        msg: lang === 'ur' ? s.msgUr || s.msgEn : s.msgEn,
+      })),
+    [cms.services, lang],
+  )
+
   const filteredServices = useMemo(
-    () => (serviceCat === 'all' ? t.services : t.services.filter((s) => s.cat === serviceCat)),
-    [t.services, serviceCat],
+    () => (serviceCat === 'all' ? mappedServices : mappedServices.filter((s) => s.cat === serviceCat)),
+    [mappedServices, serviceCat],
+  )
+
+  const faqs = useMemo(
+    () =>
+      lang === 'ur'
+        ? [
+            [
+              'کراچی میں سولر انسٹالیشن کتنے کی ہوتی ہے؟',
+              'قیمت آپ کے لوڈ، انورٹر اور بیٹری کے انتخاب پر منحصر ہے۔ اوپر دیے گئے سولر لوڈ کیلکولیٹر سے حساب لگائیں اور واٹس ایپ یا ای میل پر کوٹیشن حاصل کریں۔',
+            ],
+            [
+              'کیا آپ گھر پر فریج اور ڈیپ فریزر کی مرمت کرتے ہیں؟',
+              'جی ہاں! ہم گھر پر آ کر فریج اور ڈیپ فریزر کی گیس چارجنگ، کمپریسر تبدیلی، تھرموسٹیٹ اور انورٹر کارڈ کی مرمت کرتے ہیں۔',
+            ],
+            [
+              'سروس یا ایڈوانس کی ادائیگی کیسے کی جا سکتی ہے؟',
+              `آپ ${site.owner} کے نام ایزی پیسہ (${site.easypaisa}) یا میزان بینک (${site.meezanBank}) میں ادائیگی کر کے اسکرین شاٹ واٹس ایپ کر سکتے ہیں۔`,
+            ],
+            [
+              'سولر پینلز کی باقاعدہ صفائی کیوں ضروری ہے؟',
+              'کراچی کی مٹی اور سمندری نمی پینلز پر جم کر دھوپ روکتی ہے۔ باقاعدہ صفائی سے سسٹم کی بجلی کی پیداوار برقرار رہتی ہے۔',
+            ],
+            [
+              'کیا آپ انورٹر اور سادہ دونوں اے سی ٹھیک کرتے ہیں؟',
+              'جی ہاں، ہم ہر برانڈ کے اسپلٹ، انورٹر اور ونڈو اے سی کی ماسٹر واش، لیکج چیک اور گیس فلنگ کرتے ہیں۔',
+            ],
+          ]
+        : [
+            [
+              'How much does solar installation cost in Karachi?',
+              'Price depends on your appliance load, inverter capacity, and battery choice. Use our Solar Load Estimator above and send the summary on WhatsApp or Gmail for an exact quote.',
+            ],
+            [
+              'Do you repair refrigerators and deep freezers at home?',
+              'Yes! We handle gas charging, compressor replacement, thermostat issues, fan motors, and inverter PCB faults for single-door, double-door, and deep freezers at your doorstep.',
+            ],
+            [
+              'How can I pay for services or advance bookings?',
+              `You can pay via Easypaisa (${site.easypaisa}) or Meezan Bank (${site.meezanBank}) under ${site.owner}, or cash on completion, and share the receipt on WhatsApp.`,
+            ],
+            [
+              'Why should I wash my solar panels regularly?',
+              'Karachi dust and sea breeze residue block sunlight on the glass. Regular soft washing restores lost power output and keeps panels efficient.',
+            ],
+            [
+              'Do you service both inverter and non-inverter ACs?',
+              'Yes, we service and repair all major split, inverter, and window AC brands — including master wash, leakage check, and refrigerant gas refilling.',
+            ],
+          ],
+    [lang, site],
   )
 
   const currentModeInfo = t.heroModes.find((m) => m.id === heroMode) || t.heroModes[0]
-  const closeMenu = () => setMenuOpen(false)
+  const activeAreaName = t.areas[selectedArea] || t.areas[0]
 
   const copyText = async (value) => {
     try {
@@ -653,8 +570,7 @@ export default function App() {
       document.execCommand('copy')
       document.body.removeChild(ta)
     }
-    setToast(`${t.copied} (${value})`)
-    window.setTimeout(() => setToast(''), 2600)
+    showToast(`${t.copied} (${value})`)
   }
 
   const updateQty = (id, delta) => {
@@ -672,8 +588,8 @@ export default function App() {
       (a) => `- ${quantities[a.id]}x ${lang === 'ur' ? a.ur : a.en} (${quantities[a.id] * a.watts}W)`,
     )
     return [
-      `Hello Muhammad Rashid (${SITE.name}),`,
-      `I used your Solar Load Calculator:`,
+      `Hello ${site.owner} (${site.name}),`,
+      `I used your Solar Load Estimator:`,
       ...lines,
       `Total Load: ${totalWatts} W`,
       `Recommended System: ${systemRec.kw} (${systemRec.inverter}, ~${systemRec.panels} panels)`,
@@ -683,7 +599,7 @@ export default function App() {
 
   const bookingMessageText = () =>
     [
-      `Hello Muhammad Rashid (${SITE.name}),`,
+      `Hello ${site.owner} (${site.name}),`,
       `Service: ${booking.service}`,
       `Area: ${booking.area}`,
       booking.name ? `Name: ${booking.name}` : null,
@@ -693,28 +609,61 @@ export default function App() {
       .filter(Boolean)
       .join('\n')
 
+  const handleBookingSubmit = (e) => {
+    e.preventDefault()
+    if (booking.name.trim() || booking.phone.trim()) {
+      const entry = {
+        id: `job-${Date.now()}`,
+        customer: booking.name.trim() || 'Website Visitor',
+        phone: booking.phone.trim() || 'WhatsApp Inquiry',
+        area: booking.area,
+        service: booking.service,
+        amount: '',
+        status: 'Pending',
+        notes: booking.notes.trim(),
+        date: new Date().toISOString().slice(0, 10),
+      }
+      updateCms({ ...cms, records: [entry, ...cms.records] })
+    }
+    window.open(wa(bookingMessageText()), '_blank', 'noopener,noreferrer')
+  }
+
   const handleSelectServiceForBooking = (serviceTitle) => {
     setBooking((prev) => ({ ...prev, service: serviceTitle }))
     setCalcTab('booking')
-    document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' })
+    scrollToSection('estimator')
   }
 
   const handleShowcaseFilter = (cat) => {
     setServiceCat(cat)
-    document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })
+    scrollToSection('services')
   }
 
-  const activeAreaName = t.areas[selectedArea] || t.areas[0]
+  const countForCat = (catId) =>
+    catId === 'all' ? mappedServices.length : mappedServices.filter((s) => s.cat === catId).length
 
   return (
     <div className="site-shell">
-      <a className="skip-link" href="#main">
+      {/* Global animated dark aurora & energy grid background (no white background) */}
+      <div className="ambient-bg" aria-hidden="true">
+        <div className="aurora-blob blob-1" />
+        <div className="aurora-blob blob-2" />
+        <div className="aurora-blob blob-3" />
+        <div className="ambient-grid" />
+      </div>
+
+      <button type="button" className="skip-link" onClick={() => scrollToSection('services')}>
         Skip to content
-      </a>
+      </button>
 
       <header className={scrolled ? 'header scrolled' : 'header'}>
         <div className="header-inner">
-          <a className="brand" href="#top" onClick={closeMenu} aria-label={`${SITE.name} – home`}>
+          <button
+            type="button"
+            className="brand brand-btn"
+            onClick={() => scrollToSection('top')}
+            aria-label={`${site.name} – home`}
+          >
             <span className="brand-mark" aria-hidden="true">
               ☀
             </span>
@@ -722,23 +671,30 @@ export default function App() {
               {t.brandFirst}
               <span>{t.brandSecond}</span>
             </span>
-          </a>
+          </button>
 
           <nav id="primary-nav" className={menuOpen ? 'nav open' : 'nav'} aria-label="Primary">
             {t.nav.map(([id, label]) => (
-              <a
+              <button
                 key={id}
-                href={`#${id}`}
-                className={active === id ? 'active' : undefined}
+                type="button"
+                className={active === id ? 'nav-btn active' : 'nav-btn'}
                 aria-current={active === id ? 'true' : undefined}
-                onClick={closeMenu}
+                onClick={() => scrollToSection(id)}
               >
                 {label}
-              </a>
+              </button>
             ))}
           </nav>
 
           <div className="header-actions">
+            <button
+              type="button"
+              className="admin-trigger"
+              onClick={() => setAdminOpen(true)}
+            >
+              ⚙ {t.adminBtn}
+            </button>
             <button
               type="button"
               className="lang-button"
@@ -747,7 +703,7 @@ export default function App() {
             >
               {t.switch}
             </button>
-            <a className="call-button" href={`tel:+${SITE.whatsapp}`}>
+            <a className="call-button" href={`tel:+${site.whatsapp}`}>
               {t.call}
             </a>
             <button
@@ -783,7 +739,6 @@ export default function App() {
               />
             ))}
             <div className="hero-bg-overlay" />
-            <div className="hero-glow-orb" />
           </div>
 
           <div className="hero-inner">
@@ -791,8 +746,8 @@ export default function App() {
               <p className="eyebrow">
                 <span /> {t.eyebrow}
               </p>
-              <h1 id="hero-title">{t.h1}</h1>
-              <p className="hero-description">{t.lead}</p>
+              <h1 id="hero-title">{lang === 'ur' ? cms.hero.h1Ur : cms.hero.h1En}</h1>
+              <p className="hero-description">{lang === 'ur' ? cms.hero.leadUr : cms.hero.leadEn}</p>
 
               <div className="hero-mode-switcher" role="tablist" aria-label="Featured categories">
                 {t.heroModes.map((mode) => (
@@ -819,18 +774,18 @@ export default function App() {
               <div className="hero-actions">
                 <a
                   className="primary-button"
-                  href={wa(`Hi Muhammad Rashid, I need a quote for ${currentModeInfo.label}.`)}
+                  href={wa(`Hi ${site.owner}, I need a quote for ${currentModeInfo.label}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   {t.cta1} <span aria-hidden="true">→</span>
                 </a>
-                <a className="secondary-button" href="#calculator">
+                <button type="button" className="secondary-button" onClick={() => scrollToSection('estimator')}>
                   {t.calcTabs.solar}
-                </a>
-                <a className="text-button" href="#payments">
-                  {t.payTitle} <span aria-hidden="true">↓</span>
-                </a>
+                </button>
+                <button type="button" className="text-button" onClick={() => scrollToSection('payments')}>
+                  {t.cta2} <span aria-hidden="true">↓</span>
+                </button>
               </div>
 
               <div className="hero-stats">
@@ -843,27 +798,27 @@ export default function App() {
               </div>
             </div>
 
-            <aside className="hero-owner-card anim-enter-delay" aria-label={t.ownerCard.name}>
+            <aside className="hero-owner-card anim-enter-delay" aria-label={site.owner}>
               <div className="owner-photo-wrap">
                 <img src="/images/rashid.jpg" alt={t.ownerCard.alt} loading="eager" />
                 <span className="owner-badge">{t.ownerCard.badge}</span>
               </div>
               <div className="owner-info">
-                <h2>{t.ownerCard.name}</h2>
+                <h2>{site.owner}</h2>
                 <p className="owner-loc">{t.ownerCard.location}</p>
                 <p className="owner-bio">{t.ownerCard.bio}</p>
                 <div className="owner-meta">
-                  <button type="button" className="meta-chip" onClick={() => copyText(SITE.email)}>
-                    ✉ <span dir="ltr">{SITE.email}</span>
+                  <button type="button" className="meta-chip" onClick={() => copyText(site.email)}>
+                    ✉ <span dir="ltr">{site.email}</span>
                   </button>
-                  <button type="button" className="meta-chip" onClick={() => copyText(SITE.phoneDisplay)}>
-                    ☎ <span dir="ltr">{SITE.phoneDisplay}</span>
+                  <button type="button" className="meta-chip" onClick={() => copyText(site.phoneDisplay)}>
+                    ☎ <span dir="ltr">{site.phoneDisplay}</span>
                   </button>
                 </div>
                 <div className="owner-actions">
                   <a
                     className="owner-wa"
-                    href={wa('Assalam-o-Alaikum Rashid bhai, I saw your website and need assistance.')}
+                    href={wa(`Assalam-o-Alaikum ${site.owner}, I saw your website and need assistance.`)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -871,7 +826,7 @@ export default function App() {
                   </a>
                   <a
                     className="owner-mail"
-                    href={mail('Service Inquiry - Rashid Solar', 'Assalam-o-Alaikum Muhammad Rashid,\n\nI would like to inquire about...')}
+                    href={mail(`Service Inquiry - ${site.name}`, `Assalam-o-Alaikum ${site.owner},\n\nI would like to inquire about...`)}
                   >
                     {t.ownerCard.emailBtn}
                   </a>
@@ -885,7 +840,7 @@ export default function App() {
         <section className="section showcase-section" aria-labelledby="showcase-title">
           <div className="section-head reveal">
             <div>
-              <p className="eyebrow dark">
+              <p className="eyebrow">
                 <span /> {t.showcaseEyebrow}
               </p>
               <h2 id="showcase-title">{t.showcaseTitle}</h2>
@@ -897,7 +852,7 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                className="showcase-card reveal"
+                className="showcase-card glass-card reveal"
                 style={{ '--delay': `${idx * 90}ms` }}
                 onClick={() => handleShowcaseFilter(item.cat)}
               >
@@ -914,11 +869,11 @@ export default function App() {
           </div>
         </section>
 
-        {/* SERVICES WITH CLEAR PHOTO HEADERS & FILTER TABS */}
+        {/* SERVICES WITH CLEAR PHOTO HEADERS */}
         <section className="section" id="services" aria-labelledby="svc-title">
           <div className="section-head reveal">
             <div>
-              <p className="eyebrow dark">
+              <p className="eyebrow">
                 <span /> {t.svcEyebrow}
               </p>
               <h2 id="svc-title">{t.svcTitle}</h2>
@@ -935,7 +890,7 @@ export default function App() {
                   onClick={() => setServiceCat(cat.id)}
                 >
                   {cat.label}
-                  <span className="tab-count">{cat.count}</span>
+                  <span className="tab-count">{countForCat(cat.id)}</span>
                 </button>
               ))}
             </div>
@@ -944,12 +899,12 @@ export default function App() {
           <div className="service-grid">
             {filteredServices.map((svc, idx) => (
               <article
-                className="service-card reveal"
+                className="service-card glass-card reveal"
                 style={{ '--delay': `${(idx % 3) * 80}ms` }}
                 key={svc.id}
               >
                 <div className="service-media">
-                  <img src={BG_IMAGES[svc.cat]} alt={svc.title} loading="lazy" />
+                  <img src={BG_IMAGES[svc.cat] || BG_IMAGES.solar} alt={svc.title} loading="lazy" />
                   <span className="service-icon" aria-hidden="true">
                     {svc.icon}
                   </span>
@@ -976,12 +931,12 @@ export default function App() {
           </div>
         </section>
 
-        {/* INTERACTIVE CALCULATOR & BOOKING */}
-        <section className="section calc-section" id="calculator" aria-labelledby="calc-title">
-          <div className="calc-shell reveal">
+        {/* INTERACTIVE ESTIMATOR & BOOKING */}
+        <section className="section calc-section" id="estimator" aria-labelledby="calc-title">
+          <div className="calc-shell glass-card reveal">
             <div className="calc-header">
               <div>
-                <p className="eyebrow dark">
+                <p className="eyebrow">
                   <span /> {t.calcEyebrow}
                 </p>
                 <h2 id="calc-title">{t.calcTitle}</h2>
@@ -1113,13 +1068,7 @@ export default function App() {
               </div>
             ) : (
               <div className="booking-grid">
-                <form
-                  className="booking-form"
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    window.open(wa(bookingMessageText()), '_blank', 'noopener,noreferrer')
-                  }}
-                >
+                <form className="booking-form" onSubmit={handleBookingSubmit}>
                   <label>
                     <span>{t.bookingForm.name}</span>
                     <input
@@ -1145,7 +1094,7 @@ export default function App() {
                       value={booking.service}
                       onChange={(e) => setBooking((p) => ({ ...p, service: e.target.value }))}
                     >
-                      {t.services.map((s) => (
+                      {mappedServices.map((s) => (
                         <option key={s.id} value={s.title}>
                           {s.title}
                         </option>
@@ -1179,10 +1128,10 @@ export default function App() {
                       {t.bookingForm.sendWa} →
                     </button>
                     <a
-                      className="secondary-dark-button"
+                      className="secondary-button"
                       href={mail(`Service Request: ${booking.service}`, bookingMessageText())}
                     >
-                      {t.bookingForm.sendMail} ({SITE.email})
+                      {t.bookingForm.sendMail} ({site.email})
                     </a>
                   </div>
                 </form>
@@ -1204,13 +1153,13 @@ export default function App() {
                     aria-hidden="true"
                   />
                   <div className="booking-preview-content">
-                    <span className="preview-kicker">{SITE.name}</span>
+                    <span className="preview-kicker">{site.name}</span>
                     <h3>{booking.service}</h3>
                     <p>{booking.area}</p>
                     <div className="preview-contact">
-                      <span>{SITE.owner}</span>
-                      <span dir="ltr">{SITE.phoneDisplay}</span>
-                      <span dir="ltr">{SITE.email}</span>
+                      <span>{site.owner}</span>
+                      <span dir="ltr">{site.phoneDisplay}</span>
+                      <span dir="ltr">{site.email}</span>
                     </div>
                   </div>
                 </div>
@@ -1221,16 +1170,16 @@ export default function App() {
 
         {/* MEET MUHAMMAD RASHID */}
         <section className="section about-section" id="about" aria-labelledby="about-title">
-          <div className="about-grid reveal">
+          <div className="about-grid glass-card reveal">
             <div className="about-visual">
               <img src="/images/rashid.jpg" alt={t.ownerCard.alt} loading="lazy" />
               <div className="about-visual-caption">
-                <strong>{SITE.owner}</strong>
+                <strong>{site.owner}</strong>
                 <span>{t.ownerCard.badge}</span>
               </div>
             </div>
             <div className="about-copy">
-              <p className="eyebrow dark">
+              <p className="eyebrow">
                 <span /> {t.aboutEyebrow}
               </p>
               <h2 id="about-title">{t.aboutTitle}</h2>
@@ -1243,14 +1192,14 @@ export default function App() {
               <div className="about-cta-row">
                 <a
                   className="primary-button"
-                  href={wa('Assalam-o-Alaikum Muhammad Rashid, I want to book an inspection.')}
+                  href={wa(`Assalam-o-Alaikum ${site.owner}, I want to book an inspection.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   {t.ownerCard.waBtn} →
                 </a>
-                <a className="secondary-dark-button" href={`mailto:${SITE.email}`} dir="ltr">
-                  {SITE.email}
+                <a className="secondary-button" href={`mailto:${site.email}`} dir="ltr">
+                  {site.email}
                 </a>
               </div>
             </div>
@@ -1261,7 +1210,7 @@ export default function App() {
         <section className="section payments-section" id="payments" aria-labelledby="pay-title">
           <div className="section-head reveal">
             <div>
-              <p className="eyebrow dark">
+              <p className="eyebrow">
                 <span /> {t.payEyebrow}
               </p>
               <h2 id="pay-title">{t.payTitle}</h2>
@@ -1270,7 +1219,7 @@ export default function App() {
           </div>
 
           <div className="payment-grid">
-            <article className="payment-card easypaisa reveal">
+            <article className="payment-card glass-card easypaisa reveal">
               <div className="payment-top">
                 <span className="payment-brand-badge ep">easypaisa</span>
                 <span className="payment-tag">{t.payEasypaisaTag}</span>
@@ -1278,22 +1227,22 @@ export default function App() {
               <div className="payment-details">
                 <div>
                   <small>{t.payAccountTitle}</small>
-                  <strong>{SITE.owner}</strong>
+                  <strong>{site.owner}</strong>
                 </div>
                 <div>
                   <small>{t.payNumberLabel}</small>
                   <strong className="acct-num" dir="ltr">
-                    {SITE.easypaisa}
+                    {site.easypaisa}
                   </strong>
                 </div>
               </div>
               <div className="payment-actions">
-                <button type="button" className="pay-copy-btn" onClick={() => copyText(SITE.easypaisa)}>
-                  {t.copyBtn} ({SITE.easypaisa})
+                <button type="button" className="pay-copy-btn" onClick={() => copyText(site.easypaisa)}>
+                  {t.copyBtn} ({site.easypaisa})
                 </button>
                 <a
                   className="pay-wa-btn"
-                  href={wa(`Assalam-o-Alaikum Rashid bhai, I have sent payment via Easypaisa (${SITE.easypaisa}).`)}
+                  href={wa(`Assalam-o-Alaikum ${site.owner}, I have sent payment via Easypaisa (${site.easypaisa}).`)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -1302,7 +1251,7 @@ export default function App() {
               </div>
             </article>
 
-            <article className="payment-card meezan reveal" style={{ '--delay': '100ms' }}>
+            <article className="payment-card glass-card meezan reveal" style={{ '--delay': '100ms' }}>
               <div className="payment-top">
                 <span className="payment-brand-badge mz">Meezan Bank</span>
                 <span className="payment-tag">{t.payMeezanTag}</span>
@@ -1310,22 +1259,22 @@ export default function App() {
               <div className="payment-details">
                 <div>
                   <small>{t.payAccountTitle}</small>
-                  <strong>{SITE.owner}</strong>
+                  <strong>{site.owner}</strong>
                 </div>
                 <div>
                   <small>{t.payBankLabel}</small>
                   <strong className="acct-num" dir="ltr">
-                    {SITE.meezanBank}
+                    {site.meezanBank}
                   </strong>
                 </div>
               </div>
               <div className="payment-actions">
-                <button type="button" className="pay-copy-btn" onClick={() => copyText(SITE.meezanBank)}>
-                  {t.copyBtn} ({SITE.meezanBank})
+                <button type="button" className="pay-copy-btn" onClick={() => copyText(site.meezanBank)}>
+                  {t.copyBtn} ({site.meezanBank})
                 </button>
                 <a
                   className="pay-wa-btn"
-                  href={wa(`Assalam-o-Alaikum Rashid bhai, I have sent payment to Meezan Bank (${SITE.meezanBank}).`)}
+                  href={wa(`Assalam-o-Alaikum ${site.owner}, I have sent payment to Meezan Bank (${site.meezanBank}).`)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -1336,9 +1285,9 @@ export default function App() {
           </div>
         </section>
 
-        {/* HOW IT WORKS DARK BAND */}
+        {/* HOW IT WORKS */}
         <section className="section dark-band" id="process" aria-labelledby="proc-title">
-          <div className="reveal">
+          <div className="glass-band reveal">
             <p className="eyebrow">
               <span /> {t.procEyebrow}
             </p>
@@ -1361,7 +1310,7 @@ export default function App() {
           </h2>
           <div className="why-grid">
             {t.why.map(([h, p], idx) => (
-              <div key={h} className="reveal" style={{ '--delay': `${idx * 80}ms` }}>
+              <div key={h} className="glass-card why-card reveal" style={{ '--delay': `${idx * 80}ms` }}>
                 <h3>{h}</h3>
                 <p>{p}</p>
               </div>
@@ -1372,7 +1321,7 @@ export default function App() {
         {/* COVERAGE AREAS */}
         <section className="section areas" id="areas" aria-labelledby="areas-title">
           <div className="reveal">
-            <p className="eyebrow dark">
+            <p className="eyebrow">
               <span /> {t.areasEyebrow}
             </p>
             <h2 id="areas-title">{t.areasTitle}</h2>
@@ -1391,7 +1340,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <div className="area-status-card">
+            <div className="area-status-card glass-card">
               <div>
                 <span className="status-dot" aria-hidden="true" />
                 <p>
@@ -1400,7 +1349,7 @@ export default function App() {
               </div>
               <a
                 className="primary-button"
-                href={wa(`Hi Muhammad Rashid, I need technician visit in ${activeAreaName}.`)}
+                href={wa(`Hi ${site.owner}, I need technician visit in ${activeAreaName}.`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -1417,10 +1366,10 @@ export default function App() {
             {t.faqTitle}
           </h2>
           <div className="faq-list reveal">
-            {t.faq.map(([q, a], idx) => {
+            {faqs.map(([q, a], idx) => {
               const isOpen = openFaq === idx
               return (
-                <div className={isOpen ? 'faq-item open' : 'faq-item'} key={q}>
+                <div className={isOpen ? 'faq-item glass-card open' : 'faq-item glass-card'} key={q}>
                   <button
                     type="button"
                     className="faq-trigger"
@@ -1442,54 +1391,58 @@ export default function App() {
         {/* CONTACT */}
         <section className="section" id="contact" aria-labelledby="contact-title">
           <div className="reveal">
-            <p className="eyebrow dark">
+            <p className="eyebrow">
               <span /> {t.contactEyebrow}
             </p>
             <h2 id="contact-title">{t.contactTitle}</h2>
           </div>
           <div className="contact-grid">
-            <div className="contact-card reveal">
+            <div className="contact-card glass-card reveal">
               <h3>{t.addrH}</h3>
-              <p>{t.addr}</p>
+              <p>{lang === 'ur' ? site.addressUr : site.addressEn}</p>
               <div className="contact-actions">
-                <a href={SITE.mapUrl} target="_blank" rel="noopener noreferrer">
+                <a href={site.mapUrl} target="_blank" rel="noopener noreferrer">
                   {t.map} ↗
                 </a>
-                <button type="button" className="copy-mini" onClick={() => copyText(t.addr)}>
+                <button
+                  type="button"
+                  className="copy-mini"
+                  onClick={() => copyText(lang === 'ur' ? site.addressUr : site.addressEn)}
+                >
                   {t.copyBtn}
                 </button>
               </div>
             </div>
 
-            <div className="contact-card reveal" style={{ '--delay': '80ms' }}>
+            <div className="contact-card glass-card reveal" style={{ '--delay': '80ms' }}>
               <h3>{t.phoneH}</h3>
               <p>
-                <a href={`tel:+${SITE.whatsapp}`} dir="ltr">
-                  {SITE.phoneDisplay}
+                <a href={`tel:+${site.whatsapp}`} dir="ltr">
+                  {site.phoneDisplay}
                 </a>
               </p>
               <div className="contact-actions">
-                <a href={wa('Hi Muhammad Rashid!')} target="_blank" rel="noopener noreferrer">
+                <a href={wa(`Hi ${site.owner}!`)} target="_blank" rel="noopener noreferrer">
                   {t.whatsapp} ↗
                 </a>
-                <button type="button" className="copy-mini" onClick={() => copyText(SITE.phoneDisplay)}>
+                <button type="button" className="copy-mini" onClick={() => copyText(site.phoneDisplay)}>
                   {t.copyBtn}
                 </button>
               </div>
             </div>
 
-            <div className="contact-card reveal" style={{ '--delay': '160ms' }}>
+            <div className="contact-card glass-card reveal" style={{ '--delay': '160ms' }}>
               <h3>{t.emailH}</h3>
               <p>
-                <a href={`mailto:${SITE.email}`} dir="ltr">
-                  {SITE.email}
+                <a href={`mailto:${site.email}`} dir="ltr">
+                  {site.email}
                 </a>
               </p>
               <div className="contact-actions">
-                <a href={mail('Inquiry - Rashid Solar', 'Hello Muhammad Rashid,')}>
+                <a href={mail(`Inquiry - ${site.name}`, `Hello ${site.owner},`)}>
                   {t.ownerCard.emailBtn} ↗
                 </a>
-                <button type="button" className="copy-mini" onClick={() => copyText(SITE.email)}>
+                <button type="button" className="copy-mini" onClick={() => copyText(site.email)}>
                   {t.copyBtn}
                 </button>
               </div>
@@ -1499,25 +1452,36 @@ export default function App() {
       </main>
 
       <footer>
-        <a className="footer-brand" href="#top">
+        <button type="button" className="footer-brand" onClick={() => scrollToSection('top')}>
           <span className="brand-mark" aria-hidden="true">
             ☀
           </span>
           <strong>
-            {SITE.name} — {SITE.owner}
+            {site.name} — {site.owner}
           </strong>
-        </a>
+        </button>
         <nav aria-label="Footer">
           {t.nav.map(([id, label]) => (
-            <a key={id} href={`#${id}`}>
+            <button key={id} type="button" className="footer-link-btn" onClick={() => scrollToSection(id)}>
               {label}
-            </a>
+            </button>
           ))}
+          <button type="button" className="footer-link-btn" onClick={() => setAdminOpen(true)}>
+            ⚙ {t.adminBtn}
+          </button>
         </nav>
         <p className="copyright">
-          © {new Date().getFullYear()} {SITE.name} ({SITE.email}) • Mauripur, Karachi. {t.rights}
+          © {new Date().getFullYear()} {site.name} ({site.email}) • Mauripur, Karachi. {t.rights}
         </p>
       </footer>
+
+      <AdminPanel
+        isOpen={adminOpen}
+        onClose={() => setAdminOpen(false)}
+        config={cms}
+        onUpdateConfig={updateCms}
+        onNotify={showToast}
+      />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
@@ -1530,13 +1494,13 @@ export default function App() {
           type="button"
           className="back-top"
           aria-label={t.backTop}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => scrollToSection('top')}
         >
           ↑
         </button>
       )}
 
-      <a className="float-wa" href={wa('Hi Muhammad Rashid!')} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}>
+      <a className="float-wa" href={wa(`Hi ${site.owner}!`)} target="_blank" rel="noopener noreferrer" aria-label={t.whatsapp}>
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <path
             d="M16 3A12.8 12.8 0 0 0 5.1 22.7L3 29l6.5-2a13 13 0 1 0 6.5-24Zm0 2.4a10.5 10.5 0 0 1 8.8 16.2A10.6 10.6 0 0 1 7.3 21.4l-.3-.5-3 1 1-2.9-.5-.6A10.6 10.6 0 0 1 16 5.4Zm-5 5.1c-.3 0-.7.1-1 .4-.4.4-1.2 1.2-1.2 3s1.2 3.5 1.4 3.7c.2.3 2.5 4 6.1 5.4 3 1.2 3.6 1 4.3.9.7-.1 2.2-.9 2.5-1.7.3-.8.3-1.5.2-1.7-.1-.2-.4-.3-.8-.5l-2.5-1.2c-.4-.2-.7-.3-1 .2-.3.4-1.1 1.4-1.4 1.7-.3.3-.5.3-.9.1-.4-.2-1.7-.6-3.2-2-1.2-1.1-2-2.4-2.2-2.8-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.2-.3.1-.5 0-.7l-1.2-2.9c-.2-.4-.5-.6-.9-.6Z"
