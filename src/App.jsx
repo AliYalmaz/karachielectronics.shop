@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { trackEvent } from '@aptabase/web'
 import {
   CLIENT_STORIES,
   CONFIGURATOR_STEPS,
@@ -92,6 +93,7 @@ export default function App() {
       setConfigStep((s) => s + 1)
     } else {
       const msg = `Assalam-o-Alaikum ${SITE_INFO.owner}, I used the Rashid Solar Configurator (${estimatedQuote.kw} system, approx Rs. ${estimatedQuote.total.toLocaleString()}). Please share a quote.`
+      trackEvent('whatsapp_click', { location: 'configurator', kw: estimatedQuote.kw })
       window.open(waLink(msg), '_blank', 'noopener,noreferrer')
     }
   }
@@ -99,6 +101,7 @@ export default function App() {
   const handleBookSubmit = (e) => {
     e.preventDefault()
     const msg = `Assalam-o-Alaikum ${SITE_INFO.owner}, my name is ${callForm.name || 'Customer'} (${callForm.phone}). Requirement: ${callForm.note || 'Solar / AC / Refrigerator inspection'}.`
+    trackEvent('whatsapp_click', { location: 'modal_form' })
     window.open(waLink(msg), '_blank', 'noopener,noreferrer')
     setModalMode(null)
   }
@@ -128,14 +131,16 @@ export default function App() {
             </nav>
 
             <div className="aero-header-actions">
-              <button
-                type="button"
+              <a
+                href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a call regarding Rashid Solar services.`)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="aero-book-btn"
-                onClick={() => setModalMode('call')}
+                onClick={() => trackEvent('book_a_call_click', { location: 'header' })}
               >
                 <span>Book a call</span>
                 <span aria-hidden="true">↗</span>
-              </button>
+              </a>
             </div>
 
             <button
@@ -158,16 +163,18 @@ export default function App() {
               <a href="#about" onClick={() => setMobileMenuOpen(false)}>ABOUT</a>
               <a href="#solutions" onClick={() => setMobileMenuOpen(false)}>SOLUTIONS</a>
               <a href="#projects" onClick={() => setMobileMenuOpen(false)}>PROJECTS</a>
-              <button
-                type="button"
+              <a
+                href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a call regarding Rashid Solar services.`)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="aero-lime-btn"
                 onClick={() => {
                   setMobileMenuOpen(false)
-                  setModalMode('call')
+                  trackEvent('book_a_call_click', { location: 'mobile_menu' })
                 }}
               >
                 Book a call ↗
-              </button>
+              </a>
             </div>
           )}
         </div>
@@ -640,6 +647,7 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="aero-lime-btn"
+                  onClick={() => trackEvent('whatsapp_click', { location: 'faq' })}
                 >
                   CONTACT ON WHATSAPP →
                 </a>
@@ -696,6 +704,7 @@ export default function App() {
                     href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}!`)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackEvent('whatsapp_click', { location: 'footer' })}
                   >
                     WHATSAPP
                   </a>
