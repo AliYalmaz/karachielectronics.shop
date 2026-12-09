@@ -1,15 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { trackEvent } from '@aptabase/web'
-import {
-  CLIENT_STORIES,
-  CONFIGURATOR_STEPS,
-  FAQ_ITEMS,
-  GLOBAL_BRANDS,
-  HOW_IT_WORKS_STEPS,
-  SITE_INFO,
-  SYSTEM_CATEGORIES,
-  SYSTEMS_CATALOG,
-} from './data/siteData'
+import { SITE_INFO } from './data/siteData'
 import { TRANSLATIONS } from './data/translations'
 
 const TEAM_AVATARS = [
@@ -23,6 +14,11 @@ export default function App() {
   const [lang, setLang] = useState('ur')
   const t = TRANSLATIONS[lang]
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  useEffect(() => {
+    document.title = t.pageTitle
+    document.documentElement.lang = lang
+  }, [lang, t.pageTitle])
 
   // How It Works carousel state (0..3)
   const [howIndex, setHowIndex] = useState(0)
@@ -50,14 +46,22 @@ export default function App() {
   const [modalMode, setModalMode] = useState(null) // null | 'call' | 'team'
   const [callForm, setCallForm] = useState({ name: '', phone: '', note: '' })
 
-  const activeHowStep = HOW_IT_WORKS_STEPS[howIndex]
+  const howSteps = t.how.steps
+  const configSteps = t.configurator.steps
+  const systemCategories = t.solutions.categories
+  const systemsCatalog = t.solutions.catalog
+  const globalBrands = t.brands.items
+  const clientStories = t.stories.items
+  const faqItems = t.faq.items
+
+  const activeHowStep = howSteps[howIndex]
   const visibleHowCards = [
-    HOW_IT_WORKS_STEPS[howIndex],
-    HOW_IT_WORKS_STEPS[(howIndex + 1) % HOW_IT_WORKS_STEPS.length],
+    howSteps[howIndex],
+    howSteps[(howIndex + 1) % howSteps.length],
   ]
 
-  const currentConfigStep = CONFIGURATOR_STEPS[configStep]
-  const progressPercent = ((configStep + 1) / CONFIGURATOR_STEPS.length) * 100
+  const currentConfigStep = configSteps[configStep]
+  const progressPercent = ((configStep + 1) / configSteps.length) * 100
 
   const estimatedQuote = useMemo(() => {
     const propBase = configChoices.property === 'commercial' ? 620000 : 285000
@@ -66,25 +70,25 @@ export default function App() {
     const loadAdd = configChoices.consumption === 'high' ? 240000 : 95000
     const storageAdd = configChoices.storage === 'double' ? 195000 : 85000
     const total = Math.round((propBase + loadAdd) * goalMult * roofMult + storageAdd)
-    const kw = configChoices.consumption === 'high' ? '10 kW' : '5 kW'
+    const kw = configChoices.consumption === 'high' ? `10 ${t.configurator.kwUnit}` : `5 ${t.configurator.kwUnit}`
     return { total, kw }
-  }, [configChoices])
+  }, [configChoices, t.configurator.kwUnit])
 
-  const activeProducts = SYSTEMS_CATALOG[activeCategory] || SYSTEMS_CATALOG.residential
+  const activeProducts = systemsCatalog[activeCategory] || systemsCatalog.residential
   const activeBrand =
-    GLOBAL_BRANDS.find((b) => b.id === activeBrandId) || GLOBAL_BRANDS[2]
+    globalBrands.find((b) => b.id === activeBrandId) || globalBrands[2]
 
   const waLink = (text) =>
     `https://wa.me/${SITE_INFO.whatsapp}?text=${encodeURIComponent(text)}`
 
   const cycleHow = (dir) => {
-    setHowIndex((prev) => (prev + dir + HOW_IT_WORKS_STEPS.length) % HOW_IT_WORKS_STEPS.length)
+    setHowIndex((prev) => (prev + dir + howSteps.length) % howSteps.length)
   }
 
   const cycleCategory = (dir) => {
-    const idx = SYSTEM_CATEGORIES.findIndex((c) => c.id === activeCategory)
-    const next = (idx + dir + SYSTEM_CATEGORIES.length) % SYSTEM_CATEGORIES.length
-    setActiveCategory(SYSTEM_CATEGORIES[next].id)
+    const idx = systemCategories.findIndex((c) => c.id === activeCategory)
+    const next = (idx + dir + systemCategories.length) % systemCategories.length
+    setActiveCategory(systemCategories[next].id)
   }
 
   const handleSelectOption = (key, optionId) => {
@@ -92,7 +96,7 @@ export default function App() {
   }
 
   const handleNextConfigStep = () => {
-    if (configStep < CONFIGURATOR_STEPS.length - 1) {
+    if (configStep < configSteps.length - 1) {
       setConfigStep((s) => s + 1)
     } else {
       const msg = `Assalam-o-Alaikum ${SITE_INFO.owner}, I used the Rashid Solar Configurator (${estimatedQuote.kw} system, approx Rs. ${estimatedQuote.total.toLocaleString()}). Please share a quote.`
@@ -125,9 +129,9 @@ export default function App() {
       <header className="aero-header">
         <div className="aero-container">
           <div className="aero-header-inner">
-            <a href="#top" className="aero-logo" aria-label="Rashid Solar Home">
-              <span className="aero-logo-top">{SITE_INFO.brandFirst}</span>
-              <span className="aero-logo-bottom">{SITE_INFO.brandSecond}</span>
+            <a href="#top" className="aero-logo" aria-label={`${t.brand.first} ${t.brand.second}`}>
+              <span className="aero-logo-top">{t.brand.first}</span>
+              <span className="aero-logo-bottom">{t.brand.second}</span>
             </a>
 
             <nav className="aero-nav" aria-label="Primary Navigation">
@@ -247,17 +251,15 @@ export default function App() {
             <div className="aero-hero-stat-card">
               <div className="aero-hero-stat-left">
                 <div>
-                  <div className="aero-hero-stat-num">-90%</div>
-                  <div className="aero-hero-stat-copy">
-                    Cut monthly K-Electric bills with smart hybrid solar.
-                  </div>
+                  <div className="aero-hero-stat-num">{t.hero.statNum}</div>
+                  <div className="aero-hero-stat-copy">{t.hero.statCopy}</div>
                 </div>
                 <button
                   type="button"
                   className="aero-white-pill-btn"
                   onClick={() => scrollToSection('configurator')}
                 >
-                  Explore Now
+                  {t.hero.statBtn}
                 </button>
               </div>
               <div className="aero-hero-stat-portrait">
@@ -346,7 +348,7 @@ export default function App() {
               <div>
                 <div className="aero-step-counter">
                   {activeHowStep.id}
-                  <span>/0{HOW_IT_WORKS_STEPS.length}</span>
+                  <span>/0{howSteps.length}</span>
                 </div>
                 <div className="aero-step-desc">{activeHowStep.sideNote}</div>
               </div>
@@ -387,37 +389,27 @@ export default function App() {
 
           <div className="aero-grid-3 aero-stats-row">
             <div className="aero-metrics-list">
-              <div>
-                <div className="aero-metric-val">3.2 Yrs</div>
-                <div className="aero-metric-label">Average Karachi solar system payback period.</div>
-              </div>
-              <div>
-                <div className="aero-metric-val">25+ Yrs</div>
-                <div className="aero-metric-label">Tier-1 solar panel performance lifespan.</div>
-              </div>
-              <div>
-                <div className="aero-metric-val">Same-Day</div>
-                <div className="aero-metric-label">Doorstep visits across Mauripur &amp; Karachi.</div>
-              </div>
+              {t.how.metrics.map((m) => (
+                <div key={m.val}>
+                  <div className="aero-metric-val">{m.val}</div>
+                  <div className="aero-metric-label">{m.label}</div>
+                </div>
+              ))}
             </div>
 
             <div className="aero-team-copy-col">
               <h3 className="aero-team-heading">
-                SERVING MAURIPUR &amp; KARACHI
+                {t.how.teamHeadingLine1}
                 <br />
-                DIRECT WORK BY MUHAMMAD RASHID.
+                {t.how.teamHeadingLine2}
               </h3>
-              <p className="aero-team-desc">
-                No middleman markups. Every solar installation, inverter repair, AC
-                service, and refrigerator check is handled with honest pricing and
-                practical experience.
-              </p>
+              <p className="aero-team-desc">{t.how.teamDesc}</p>
               <button
                 type="button"
                 className="aero-dark-btn"
                 onClick={() => setModalMode('team')}
               >
-                MEET RASHID
+                {t.how.meetBtn}
               </button>
             </div>
 
@@ -429,8 +421,8 @@ export default function App() {
                   </span>
                 ))}
               </div>
-              <div className="aero-experts-count">KARACHI DOORSTEP TEAM</div>
-              <div className="aero-experts-sub">Ready to assist you today</div>
+              <div className="aero-experts-count">{t.how.expertsCount}</div>
+              <div className="aero-experts-sub">{t.how.expertsSub}</div>
             </div>
           </div>
         </div>
@@ -441,10 +433,10 @@ export default function App() {
         <div className="aero-container">
           <div className="aero-config-topbar">
             <div className="aero-eyebrow" style={{ marginBottom: 0 }}>
-              SOLAR COST CONFIGURATOR
+              {t.configurator.eyebrow}
             </div>
             <div className="aero-config-steps-trail" aria-label="Configurator Steps">
-              {CONFIGURATOR_STEPS.map((st, idx) => (
+              {configSteps.map((st, idx) => (
                 <button
                   key={st.step}
                   type="button"
@@ -479,9 +471,9 @@ export default function App() {
                   className="aero-lime-btn"
                   onClick={handleNextConfigStep}
                 >
-                  {configStep < CONFIGURATOR_STEPS.length - 1
-                    ? 'Next Step'
-                    : 'Send Estimate on WhatsApp →'}
+                  {configStep < configSteps.length - 1
+                    ? t.configurator.nextBtn
+                    : t.configurator.sendBtn}
                 </button>
               </div>
 
@@ -505,14 +497,13 @@ export default function App() {
               ) : (
                 <div className="aero-config-estimate-box">
                   <div className="aero-eyebrow" style={{ marginBottom: 0 }}>
-                    RECOMMENDED RASHID SOLAR PACKAGE ({estimatedQuote.kw})
+                    {t.configurator.recLabel} ({estimatedQuote.kw})
                   </div>
                   <div className="aero-config-estimate-price">
-                    Rs. {estimatedQuote.total.toLocaleString()}
+                    {t.configurator.currency} {estimatedQuote.total.toLocaleString()}
                   </div>
                   <div className="aero-option-sub" style={{ opacity: 1, color: 'var(--muted)' }}>
-                    Estimated turnkey setup with Tier-1 solar panels, hybrid inverter,
-                    battery backup, galvanized structure &amp; installation in Karachi.
+                    {t.configurator.recNote}
                   </div>
                 </div>
               )}
@@ -525,7 +516,7 @@ export default function App() {
               />
               <div className="aero-config-overlay">
                 <div className="aero-config-overlay-label">
-                  RASHID SOLAR COST CONFIGURATOR &amp; LOAD PLANNER
+                  {t.configurator.overlayLabel}
                 </div>
                 <div className="aero-config-progress-row">
                   <span>{currentConfigStep.step}</span>
@@ -535,7 +526,7 @@ export default function App() {
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
-                  <span>0{CONFIGURATOR_STEPS.length}</span>
+                  <span>0{configSteps.length}</span>
                 </div>
               </div>
             </div>
@@ -549,26 +540,23 @@ export default function App() {
           <div className="aero-grid-3 aero-solutions-layout">
             <div className="aero-solutions-left">
               <div>
-                <div className="aero-eyebrow">SOLUTIONS</div>
+                <div className="aero-eyebrow">{t.solutions.eyebrow}</div>
                 <h3 className="aero-solutions-subtitle">
-                  SOLAR, AC &amp;
+                  {t.solutions.subtitleLine1}
                   <br />
-                  REFRIGERATION
+                  {t.solutions.subtitleLine2}
                 </h3>
               </div>
 
-              <p className="aero-solutions-note">
-                Turnkey solar packages, inverter diagnostics, split AC gas &amp; master
-                servicing, and refrigerator repair across Mauripur &amp; Karachi.
-              </p>
+              <p className="aero-solutions-note">{t.solutions.note}</p>
             </div>
 
             <div className="aero-span-2">
-              <h2 className="aero-solutions-title">READY-TO-DEPLOY SYSTEMS.</h2>
+              <h2 className="aero-solutions-title">{t.solutions.title}</h2>
 
               <div className="aero-filter-bar">
                 <div className="aero-filter-pills">
-                  {SYSTEM_CATEGORIES.map((cat) => (
+                  {systemCategories.map((cat) => (
                     <button
                       key={cat.id}
                       type="button"
@@ -625,12 +613,12 @@ export default function App() {
           <div className="aero-brands-top">
             <div>
               <div className="aero-eyebrow" style={{ marginBottom: 10 }}>
-                GLOBAL BRANDS
+                {t.brands.eyebrow}
               </div>
               <h2 className="aero-section-heading">
-                ONLY TIER 1 CERTIFIED
+                {t.brands.headingLine1}
                 <br />
-                INFRASTRUCTURE
+                {t.brands.headingLine2}
               </h2>
             </div>
 
@@ -639,13 +627,13 @@ export default function App() {
               className="aero-text-link"
               onClick={() => scrollToSection('projects')}
             >
-              VIEW DETAILS →
+              {t.brands.viewDetails}
             </button>
           </div>
 
           <div className="aero-brands-bar">
             <div className="aero-brand-tabs" role="tablist" aria-label="Tier 1 Brands">
-              {GLOBAL_BRANDS.map((brand, idx) => (
+              {globalBrands.map((brand, idx) => (
                 <span key={brand.id} className="aero-brand-tab-wrap">
                   {idx > 0 && <span className="aero-brand-sep">|</span>}
                   <button
@@ -681,19 +669,19 @@ export default function App() {
         <div className="aero-container">
           <div className="aero-stories-top">
             <div className="aero-eyebrow" style={{ marginBottom: 0 }}>
-              CLIENT STORIES
+              {t.stories.eyebrow}
             </div>
             <button
               type="button"
               className="aero-text-link"
               onClick={() => scrollToSection('configurator')}
             >
-              ALL PROJECTS →
+              {t.stories.allProjects}
             </button>
           </div>
 
           <div className="aero-stories-grid">
-            {CLIENT_STORIES.map((story) => (
+            {clientStories.map((story) => (
               <article key={story.id} className="aero-story-card">
                 <div className="aero-story-img">
                   <img src={story.image} alt={story.author} />
@@ -711,14 +699,11 @@ export default function App() {
         <div className="aero-container">
           <div className="aero-grid-3 aero-faq-layout">
             <div className="aero-faq-left">
-              <h2 className="aero-faq-title">FAQ</h2>
+              <h2 className="aero-faq-title">{t.faq.title}</h2>
 
               <div>
-                <div className="aero-faq-cta-title">STILL HAVE QUESTIONS?</div>
-                <p className="aero-faq-cta-copy">
-                  Message {SITE_INFO.owner} directly for a quick roof estimate, inverter
-                  check, AC service, or refrigerator repair in Karachi.
-                </p>
+                <div className="aero-faq-cta-title">{t.faq.ctaTitle}</div>
+                <p className="aero-faq-cta-copy">{t.faq.ctaCopy}</p>
                 <a
                   href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I have a question about Rashid Solar services.`)}
                   target="_blank"
@@ -726,13 +711,13 @@ export default function App() {
                   className="aero-lime-btn"
                   onClick={() => trackEvent('whatsapp_click', { location: 'faq' })}
                 >
-                  CONTACT ON WHATSAPP →
+                  {t.faq.ctaBtn}
                 </a>
               </div>
             </div>
 
             <div className="aero-span-2 aero-faq-list">
-              {FAQ_ITEMS.map((item, idx) => {
+              {faqItems.map((item, idx) => {
                 const isOpen = openFaqIndex === idx
                 return (
                   <div key={item.q} className="aero-faq-item">
@@ -758,23 +743,20 @@ export default function App() {
       <footer className="aero-footer">
         <div className="aero-container">
           <div className="aero-footer-top">
-            <p className="aero-footer-mission">
-              RASHID SOLAR DESIGNS AND INSTALLS TURNKEY SOLAR SYSTEMS, INVERTERS, AC
-              SERVICES &amp; REFRIGERATOR REPAIRS ACROSS MAURIPUR AND KARACHI.
-            </p>
+            <p className="aero-footer-mission">{t.footer.mission}</p>
 
             <div>
-              <div className="aero-footer-col-title">PAGES</div>
+              <div className="aero-footer-col-title">{t.footer.pagesTitle}</div>
               <ul className="aero-footer-links">
-                <li><a href="#top">HOME</a></li>
-                <li><a href="#about">ABOUT</a></li>
-                <li><a href="#solutions">SOLUTIONS</a></li>
-                <li><a href="#projects">PROJECTS</a></li>
+                <li><a href="#top">{t.nav.home}</a></li>
+                <li><a href="#about">{t.nav.about}</a></li>
+                <li><a href="#solutions">{t.nav.solutions}</a></li>
+                <li><a href="#projects">{t.nav.projects}</a></li>
               </ul>
             </div>
 
             <div>
-              <div className="aero-footer-col-title">CONNECT</div>
+              <div className="aero-footer-col-title">{t.footer.connectTitle}</div>
               <ul className="aero-footer-links">
                 <li>
                   <a
@@ -783,47 +765,47 @@ export default function App() {
                     rel="noopener noreferrer"
                     onClick={() => trackEvent('whatsapp_click', { location: 'footer' })}
                   >
-                    WHATSAPP
+                    {t.footer.whatsapp}
                   </a>
                 </li>
-                <li><a href={`tel:+${SITE_INFO.whatsapp}`}>CALL DIRECT</a></li>
-                <li><a href={`mailto:${SITE_INFO.email}`}>EMAIL GMAIL</a></li>
-                <li><a href="#configurator">ESTIMATOR</a></li>
+                <li><a href={`tel:+${SITE_INFO.whatsapp}`}>{t.footer.callDirect}</a></li>
+                <li><a href={`mailto:${SITE_INFO.email}`}>{t.footer.emailGmail}</a></li>
+                <li><a href="#configurator">{t.footer.estimator}</a></li>
               </ul>
             </div>
 
             <div>
-              <div className="aero-footer-col-title">SOLUTIONS</div>
+              <div className="aero-footer-col-title">{t.footer.solutionsTitle}</div>
               <ul className="aero-footer-links">
                 <li>
                   <button type="button" onClick={() => scrollToSection('solutions')}>
-                    RASHID 3KW BASE
+                    {t.footer.sol1}
                   </button>
                 </li>
                 <li>
                   <button type="button" onClick={() => scrollToSection('solutions')}>
-                    RASHID 5KW SMART
+                    {t.footer.sol2}
                   </button>
                 </li>
                 <li>
                   <button type="button" onClick={() => scrollToSection('solutions')}>
-                    RASHID 10KW PRO
+                    {t.footer.sol3}
                   </button>
                 </li>
                 <li>
                   <button type="button" onClick={() => scrollToSection('solutions')}>
-                    AC &amp; FRIDGE CARE ↗
+                    {t.footer.sol4}
                   </button>
                 </li>
               </ul>
             </div>
 
             <div>
-              <div className="aero-footer-col-title">PAYMENTS</div>
+              <div className="aero-footer-col-title">{t.footer.paymentsTitle}</div>
               <ul className="aero-footer-links">
-                <li><span>EASYPAISA: {SITE_INFO.easypaisa}</span></li>
-                <li><span>MEEZAN: {SITE_INFO.meezanBank}</span></li>
-                <li><span>TITLE: {SITE_INFO.owner.toUpperCase()}</span></li>
+                <li><span>{t.footer.easypaisaLabel}: {SITE_INFO.easypaisa}</span></li>
+                <li><span>{t.footer.meezanLabel}: {SITE_INFO.meezanBank}</span></li>
+                <li><span>{t.footer.titleLabel}: {t.brand.owner}</span></li>
               </ul>
             </div>
           </div>
@@ -831,13 +813,13 @@ export default function App() {
           <div className="aero-footer-mid">
             <div>
               <div className="aero-footer-contact">
-                <div>{SITE_INFO.email.toUpperCase()}</div>
+                <div>{SITE_INFO.email}</div>
                 <div>{SITE_INFO.phoneDisplay}</div>
-                <div>{SITE_INFO.address.toUpperCase()}</div>
+                <div>{t.brand.address}</div>
               </div>
               <div className="aero-footer-legal">
-                <a href="#faq">WARRANTY &amp; SUPPORT</a>
-                <a href="#configurator">COST ESTIMATOR</a>
+                <a href="#faq">{t.footer.warrantyLink}</a>
+                <a href="#configurator">{t.footer.estimatorLink}</a>
               </div>
             </div>
 
@@ -847,15 +829,15 @@ export default function App() {
                 className="aero-back-top"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               >
-                Back to top ↑
+                {t.footer.backToTop}
               </button>
-              <span className="aero-copyright">© 2026 RASHID SOLAR</span>
+              <span className="aero-copyright">{t.footer.copyright}</span>
             </div>
           </div>
 
           <div className="aero-footer-wordmark" aria-hidden="true">
-            <span className="is-white">{SITE_INFO.brandFirst}</span>
-            <span className="is-lime">{SITE_INFO.brandSecond}</span>
+            <span className="is-white">{t.brand.first}</span>
+            <span className="is-lime">{t.brand.second}</span>
           </div>
         </div>
       </footer>
@@ -872,8 +854,8 @@ export default function App() {
             <div className="aero-modal-head">
               <strong style={{ fontSize: 15, textTransform: 'uppercase' }}>
                 {modalMode === 'team'
-                  ? `Muhammad Rashid — ${SITE_INFO.brandFirst} ${SITE_INFO.brandSecond}`
-                  : 'Book a Visit on WhatsApp'}
+                  ? t.modal.teamTitle
+                  : t.modal.callTitle}
               </strong>
               <button
                 type="button"
@@ -888,17 +870,16 @@ export default function App() {
             {modalMode === 'team' ? (
               <div style={{ display: 'grid', gap: 14 }}>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)', lineHeight: 1.5 }}>
-                  Based in {SITE_INFO.address}. Hands-on specialist in solar systems,
-                  hybrid inverters, split &amp; window ACs, and refrigerators.
+                  {t.modal.teamDesc}
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <img
                     src="/images/rashid.jpg"
-                    alt={SITE_INFO.owner}
+                    alt={t.brand.owner}
                     style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover' }}
                   />
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>{SITE_INFO.owner.toUpperCase()}</div>
+                    <div style={{ fontWeight: 700, fontSize: 13 }}>{t.brand.owner}</div>
                     <div style={{ fontSize: 12, color: 'var(--muted)' }}>
                       {SITE_INFO.phoneDisplay} • {SITE_INFO.email}
                     </div>
@@ -909,7 +890,7 @@ export default function App() {
                   className="aero-lime-btn"
                   onClick={() => setModalMode('call')}
                 >
-                  Book a Visit →
+                  {t.modal.bookVisitBtn}
                 </button>
               </div>
             ) : (
@@ -917,7 +898,7 @@ export default function App() {
                 <input
                   type="text"
                   required
-                  placeholder="Your Name"
+                  placeholder={t.modal.namePlaceholder}
                   className="aero-config-input"
                   value={callForm.name}
                   onChange={(e) => setCallForm((p) => ({ ...p, name: e.target.value }))}
@@ -925,20 +906,20 @@ export default function App() {
                 <input
                   type="tel"
                   required
-                  placeholder="Phone / WhatsApp (e.g. 0300 1234567)"
+                  placeholder={t.modal.phonePlaceholder}
                   className="aero-config-input"
                   value={callForm.phone}
                   onChange={(e) => setCallForm((p) => ({ ...p, phone: e.target.value }))}
                 />
                 <input
                   type="text"
-                  placeholder="Service Needed (Solar / Inverter / AC / Fridge) & Area"
+                  placeholder={t.modal.notePlaceholder}
                   className="aero-config-input"
                   value={callForm.note}
                   onChange={(e) => setCallForm((p) => ({ ...p, note: e.target.value }))}
                 />
                 <button type="submit" className="aero-lime-btn">
-                  Send via WhatsApp →
+                  {t.modal.sendWaBtn}
                 </button>
               </form>
             )}
