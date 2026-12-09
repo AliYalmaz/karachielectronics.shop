@@ -261,7 +261,7 @@ export default function App() {
                 </button>
               </div>
               <div className="aero-hero-stat-portrait">
-                <img src="/images/rashid.jpg" alt="Muhammad Rashid — Founder of Rashid Solar" />
+                <img src="/images/bg-solar.jpg" alt="Smart Hybrid Solar System" />
               </div>
             </div>
           </div>
