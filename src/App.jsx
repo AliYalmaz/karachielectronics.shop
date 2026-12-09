@@ -10,6 +10,7 @@ import {
   SYSTEM_CATEGORIES,
   SYSTEMS_CATALOG,
 } from './data/siteData'
+import { TRANSLATIONS } from './data/translations'
 
 const TEAM_AVATARS = [
   { id: 't1', label: 'MR', img: '/images/rashid.jpg' },
@@ -19,6 +20,8 @@ const TEAM_AVATARS = [
 ]
 
 export default function App() {
+  const [lang, setLang] = useState('ur')
+  const t = TRANSLATIONS[lang]
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   // How It Works carousel state (0..3)
@@ -113,7 +116,11 @@ export default function App() {
   }
 
   return (
-    <div className="aero-page" id="top">
+    <div
+      className={`aero-page ${lang === 'ur' ? 'lang-ur' : ''}`}
+      dir={lang === 'ur' ? 'rtl' : 'ltr'}
+      id="top"
+    >
       {/* ─── HEADER ──────────────────────────────────────────────────────── */}
       <header className="aero-header">
         <div className="aero-container">
@@ -124,13 +131,21 @@ export default function App() {
             </a>
 
             <nav className="aero-nav" aria-label="Primary Navigation">
-              <a href="#top">HOME</a>
-              <a href="#about">ABOUT</a>
-              <a href="#solutions">SOLUTIONS</a>
-              <a href="#projects">PROJECTS</a>
+              <a href="#top">{t.nav.home}</a>
+              <a href="#about">{t.nav.about}</a>
+              <a href="#solutions">{t.nav.solutions}</a>
+              <a href="#projects">{t.nav.projects}</a>
             </nav>
 
             <div className="aero-header-actions">
+              <button
+                type="button"
+                className="aero-lang-btn"
+                aria-label={t.langToggleAria}
+                onClick={() => setLang((prev) => (prev === 'ur' ? 'en' : 'ur'))}
+              >
+                {t.langToggle}
+              </button>
               <a
                 href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a call regarding Rashid Solar services.`)}
                 target="_blank"
@@ -138,7 +153,7 @@ export default function App() {
                 className="aero-book-btn"
                 onClick={() => trackEvent('book_a_call_click', { location: 'header' })}
               >
-                <span>Book a call</span>
+                <span>{t.nav.bookCall}</span>
                 <span aria-hidden="true">↗</span>
               </a>
             </div>
@@ -159,10 +174,21 @@ export default function App() {
 
           {mobileMenuOpen && (
             <div className="aero-mobile-drawer">
-              <a href="#top" onClick={() => setMobileMenuOpen(false)}>HOME</a>
-              <a href="#about" onClick={() => setMobileMenuOpen(false)}>ABOUT</a>
-              <a href="#solutions" onClick={() => setMobileMenuOpen(false)}>SOLUTIONS</a>
-              <a href="#projects" onClick={() => setMobileMenuOpen(false)}>PROJECTS</a>
+              <a href="#top" onClick={() => setMobileMenuOpen(false)}>{t.nav.home}</a>
+              <a href="#about" onClick={() => setMobileMenuOpen(false)}>{t.nav.about}</a>
+              <a href="#solutions" onClick={() => setMobileMenuOpen(false)}>{t.nav.solutions}</a>
+              <a href="#projects" onClick={() => setMobileMenuOpen(false)}>{t.nav.projects}</a>
+              <button
+                type="button"
+                className="aero-lang-btn"
+                aria-label={t.langToggleAria}
+                onClick={() => {
+                  setLang((prev) => (prev === 'ur' ? 'en' : 'ur'))
+                  setMobileMenuOpen(false)
+                }}
+              >
+                {t.langToggle}
+              </button>
               <a
                 href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a call regarding Rashid Solar services.`)}
                 target="_blank"
@@ -173,7 +199,7 @@ export default function App() {
                   trackEvent('book_a_call_click', { location: 'mobile_menu' })
                 }}
               >
-                Book a call ↗
+                {t.nav.bookCall} ↗
               </a>
             </div>
           )}
@@ -186,31 +212,27 @@ export default function App() {
           <div className="aero-grid-3 aero-hero-top">
             <div>
               <div className="aero-warranty-card">
-                <div className="aero-warranty-num">10+</div>
-                <div className="aero-warranty-label">Years of hands-on experience</div>
+                <div className="aero-warranty-num">{t.hero.expNum}</div>
+                <div className="aero-warranty-label">{t.hero.expLabel}</div>
               </div>
             </div>
 
             <h1 className="aero-hero-title">
-              SOLAR SOLUTIONS
+              {t.hero.titleLine1}
               <br />
-              FOR HOMES AND
+              {t.hero.titleLine2}
               <br />
-              SHOPS IN KARACHI
+              {t.hero.titleLine3}
             </h1>
 
             <div className="aero-hero-right">
-              <p className="aero-hero-desc">
-                Complete solar installation, hybrid inverter repair, panel washing,
-                AC servicing, and refrigerator care — personally supervised by{' '}
-                {SITE_INFO.owner} in Mauripur, Karachi.
-              </p>
+              <p className="aero-hero-desc">{t.hero.desc}</p>
               <button
                 type="button"
                 className="aero-lime-btn"
                 onClick={() => scrollToSection('solutions')}
               >
-                Explore Solutions
+                {t.hero.cta}
               </button>
             </div>
           </div>
@@ -246,22 +268,77 @@ export default function App() {
         </div>
       </section>
 
-      {/* ─── HOW IT WORKS ────────────────────────────────────────────────── */}
+      {/* ─── ABOUT OWNER ─────────────────────────────────────────────────── */}
       <section className="aero-section" id="about">
         <div className="aero-container">
-          <div className="aero-eyebrow">HOW IT WORKS</div>
+          <div className="aero-eyebrow">{t.about.eyebrow}</div>
+          <h2 className="aero-section-heading">
+            {t.about.headingLine1}
+            <br />
+            {t.about.headingLine2}
+          </h2>
+
+          <div className="aero-about-grid">
+            <div className="aero-about-photo-wrap">
+              <img
+                src="/images/rashid.jpg"
+                alt={t.about.badgeName}
+                className="aero-about-photo"
+              />
+              <div className="aero-about-badge">
+                <strong>{t.about.badgeName}</strong>
+                <span>{t.about.badgeRole}</span>
+              </div>
+            </div>
+
+            <div className="aero-about-content">
+              <p className="aero-about-lead">{t.about.lead}</p>
+              <p className="aero-about-text">{t.about.body}</p>
+
+              <div className="aero-about-stats">
+                <div className="aero-about-stat">
+                  <div className="aero-about-stat-num">{t.about.stat1Num}</div>
+                  <div className="aero-about-stat-label">{t.about.stat1Label}</div>
+                </div>
+                <div className="aero-about-stat">
+                  <div className="aero-about-stat-num">{t.about.stat2Num}</div>
+                  <div className="aero-about-stat-label">{t.about.stat2Label}</div>
+                </div>
+                <div className="aero-about-stat">
+                  <div className="aero-about-stat-num">{t.about.stat3Num}</div>
+                  <div className="aero-about-stat-label">{t.about.stat3Label}</div>
+                </div>
+              </div>
+
+              <div>
+                <a
+                  href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I saw your profile on Rashid Solar and would like to discuss a service.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="aero-lime-btn"
+                  onClick={() => trackEvent('whatsapp_click', { location: 'about_owner' })}
+                >
+                  {t.about.cta} ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── HOW IT WORKS ────────────────────────────────────────────────── */}
+      <section className="aero-section" id="how-it-works">
+        <div className="aero-container">
+          <div className="aero-eyebrow">{t.how.eyebrow}</div>
 
           <div className="aero-grid-3 aero-how-header">
             <h2 className="aero-section-heading">
-              FROM SUNSHINE TO
+              {t.how.headingLine1}
               <br />
-              ENERGY INDEPENDENCE
+              {t.how.headingLine2}
             </h2>
             <div />
-            <p className="aero-how-sub">
-              Direct rooftop inspection, Tier-1 solar architecture, and same-day AC
-              &amp; refrigerator service across Mauripur and Karachi.
-            </p>
+            <p className="aero-how-sub">{t.how.sub}</p>
           </div>
 
           <div className="aero-grid-3 aero-how-stage">

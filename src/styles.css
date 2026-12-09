@@ -1453,3 +1453,168 @@ a {
     grid-column: 1 / -1;
   }
 }
+
+
+/* ─── LANGUAGE SWITCHER & URDU NASTALIQ SUPPORT ──────────────────────────── */
+.aero-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 24, 39, 0.16);
+  background: rgba(255, 255, 255, 0.72);
+  color: #111827;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.aero-lang-btn:hover {
+  background: #ffffff;
+  border-color: #111827;
+  transform: translateY(-1px);
+}
+
+.aero-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lang-ur,
+.lang-ur * {
+  font-family: 'Noto Nastaliq Urdu', 'Inter', serif !important;
+}
+
+.lang-ur {
+  line-height: 2.05;
+}
+
+.lang-ur .aero-hero-title,
+.lang-ur .aero-section-heading {
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+.lang-ur .aero-nav a,
+.lang-ur .aero-eyebrow,
+.lang-ur .aero-book-btn,
+.lang-ur .aero-lime-btn {
+  letter-spacing: 0;
+}
+
+/* ─── ABOUT OWNER SECTION ────────────────────────────────────────────────── */
+.aero-about-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) 1fr;
+  gap: 40px;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.aero-about-photo-wrap {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #111827;
+  box-shadow: 0 20px 45px rgba(17, 24, 39, 0.14);
+  aspect-ratio: 3 / 4;
+}
+
+.aero-about-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.aero-about-badge {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  background: rgba(17, 24, 39, 0.86);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aero-about-badge strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: #c8f169;
+}
+
+.aero-about-badge span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.aero-about-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.aero-about-lead {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #1f2937;
+  margin: 0;
+}
+
+.aero-about-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #4b5563;
+  margin: 0;
+}
+
+.aero-about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 8px 0;
+}
+
+.aero-about-stat {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.aero-about-stat-num {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.aero-about-stat-label {
+  font-size: 12px;
+  color: #4b5563;
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .aero-about-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .aero-about-photo-wrap {
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .aero-about-stats {
+    grid-template-columns: 1fr;
+  }
+}
