@@ -1618,3 +1618,182 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ─── ANIMATIONS & SCROLL REVEAL ─────────────────────────────────────────── */
+@keyframes aeroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aeroFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes aeroModalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes aeroFaqReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aero-hero-top > * {
+  animation: aeroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aero-hero-top > *:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.aero-hero-top > *:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.aero-hero-media {
+  animation: aeroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.aero-hero-stat-card {
+  animation: aeroFloat 5s ease-in-out infinite;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.aero-hero-stat-card:hover {
+  animation-play-state: paused;
+  transform: translateY(-4px);
+}
+
+/* Scroll reveal sections */
+.aero-section,
+.aero-configurator {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aero-section.is-visible,
+.aero-configurator.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Card hover & image zoom micro-interactions */
+.aero-how-card,
+.aero-product-card,
+.aero-story-card,
+.aero-about-stat,
+.aero-warranty-card,
+.aero-option-card {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.aero-how-card:hover,
+.aero-product-card:hover,
+.aero-story-card:hover,
+.aero-about-stat:hover,
+.aero-warranty-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 36px rgba(17, 24, 39, 0.1);
+}
+
+.aero-how-card img,
+.aero-product-thumb img,
+.aero-story-img img,
+.aero-about-photo,
+.aero-brands-hero img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aero-how-card:hover img,
+.aero-product-card:hover .aero-product-thumb img,
+.aero-story-card:hover .aero-story-img img,
+.aero-about-photo-wrap:hover .aero-about-photo,
+.aero-brands-hero:hover img {
+  transform: scale(1.04);
+}
+
+/* Button tactile transitions */
+.aero-lime-btn,
+.aero-dark-btn,
+.aero-book-btn,
+.aero-white-pill-btn,
+.aero-arrow-btn,
+.aero-filter-pill,
+.aero-brand-tab {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.aero-lime-btn:hover,
+.aero-dark-btn:hover,
+.aero-book-btn:hover,
+.aero-white-pill-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(17, 24, 39, 0.14);
+}
+
+.aero-lime-btn:active,
+.aero-dark-btn:active,
+.aero-book-btn:active,
+.aero-arrow-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.aero-faq-answer {
+  animation: aeroFaqReveal 0.28s ease-out both;
+}
+
+.aero-modal {
+  animation: aeroModalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aero-hero-top > *,
+  .aero-hero-media,
+  .aero-hero-stat-card,
+  .aero-faq-answer,
+  .aero-modal {
+    animation: none !important;
+  }
+
+  .aero-section,
+  .aero-configurator {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
