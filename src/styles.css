@@ -109,7 +109,7 @@ a {
 .aero-nav {
   display: flex;
   align-items: center;
-  gap: 38px;
+  gap: 28px;
 }
 
 .aero-nav a {
@@ -118,11 +118,28 @@ a {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--secondary);
+  position: relative;
+  padding: 4px 0;
   transition: opacity 0.18s ease;
 }
 
 .aero-nav a:hover {
-  opacity: 0.6;
+  opacity: 0.65;
+}
+
+.aero-nav a.is-active {
+  font-weight: 700;
+}
+
+.aero-nav a.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--primary);
 }
 
 .aero-header-actions {
@@ -1185,9 +1202,9 @@ a {
 
 .aero-footer-top {
   display: grid;
-  grid-template-columns: 35fr 16fr 16fr 16fr 17fr;
+  grid-template-columns: 36fr 18fr 20fr 26fr;
   gap: 28px;
-  margin-bottom: 64px;
+  margin-bottom: 56px;
 }
 
 .aero-footer-mission {
@@ -1285,15 +1302,29 @@ a {
 }
 
 .aero-footer-wordmark {
-  font-size: clamp(54px, 14.3vw, 250px);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.14em;
+  width: 100%;
+  font-size: clamp(30px, 10.2vw, 178px);
   font-weight: 800;
-  line-height: 0.84;
-  letter-spacing: -0.045em;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
   user-select: none;
   white-space: nowrap;
-  overflow: hidden;
+  overflow: visible;
+  padding: 10px 0 14px;
   text-align: center;
+}
+
+.lang-ur .aero-footer-wordmark {
+  font-size: clamp(36px, 9.2vw, 148px);
+  line-height: 1.75;
+  letter-spacing: 0;
+  gap: 0.22em;
+  padding: 12px 0 22px;
 }
 
 .aero-footer-wordmark .is-white {
@@ -1394,6 +1425,15 @@ a {
     font-size: 13px;
     font-weight: 600;
     text-transform: uppercase;
+    padding: 4px 0;
+  }
+
+  .aero-mobile-drawer a.is-active {
+    color: var(--secondary);
+    text-decoration: underline;
+    text-decoration-color: var(--primary);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
   }
 
   .aero-warranty-card,
@@ -1795,5 +1835,320 @@ a {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+}
+
+/* ─── DEDICATED SUB-PAGES (ABOUT, SOLUTIONS, PROJECTS, CONTACT) ──────────── */
+.aero-page-hero {
+  padding-top: 34px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--line);
+}
+
+.aero-page-hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 32px;
+  align-items: end;
+}
+
+.aero-page-hero-title {
+  margin: 0;
+  font-size: clamp(30px, 3.2vw, 54px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.lang-ur .aero-page-hero-title {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.aero-page-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.aero-page-hero-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 440px;
+}
+
+.aero-page-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Values Grid (About Page) */
+.aero-values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.aero-value-card {
+  background: var(--neutral-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.aero-value-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(13, 12, 10, 0.08);
+}
+
+.aero-value-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--secondary);
+  background: var(--primary);
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.aero-value-title {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.aero-value-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Service Areas Chips (About Page) */
+.aero-areas-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.aero-area-chip {
+  background: var(--neutral-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--secondary);
+}
+
+/* Product Quote Link (Solutions Page) */
+.aero-product-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--secondary);
+  color: var(--neutral-2);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  width: fit-content;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.aero-product-cta:hover {
+  background: var(--primary);
+  color: var(--secondary);
+  transform: translateY(-1px);
+}
+
+/* CTA Banner (Projects Page) */
+.aero-cta-banner {
+  background: var(--secondary);
+  color: var(--neutral-2);
+  border-radius: 18px;
+  padding: 38px 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.aero-cta-banner-title {
+  margin: 0 0 10px;
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 600;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.lang-ur .aero-cta-banner-title {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.aero-cta-banner-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted-light);
+  max-width: 520px;
+}
+
+.aero-cta-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Contact Page */
+.aero-contact-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.aero-contact-form-card {
+  background: var(--neutral-2);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 32px;
+}
+
+.aero-contact-form-sub {
+  margin: 0 0 22px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.aero-contact-form {
+  display: grid;
+  gap: 14px;
+}
+
+.aero-contact-label {
+  display: grid;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.aero-contact-info-col {
+  display: grid;
+  gap: 18px;
+}
+
+.aero-contact-card {
+  background: var(--neutral-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.aero-contact-card.is-dark {
+  background: var(--secondary);
+  color: var(--neutral-2);
+  border-color: transparent;
+}
+
+.aero-contact-card-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.aero-contact-card.is-dark .aero-contact-card-eyebrow {
+  color: var(--muted-light);
+}
+
+.aero-contact-card-big {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+  direction: ltr;
+  text-align: start;
+}
+
+.aero-contact-card-meta {
+  font-size: 12.5px;
+  color: var(--muted-light);
+  margin-bottom: 18px;
+}
+
+.aero-contact-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.aero-contact-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.aero-contact-card-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.aero-payment-list {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+
+@media (max-width: 980px) {
+  .aero-page-hero-grid,
+  .aero-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aero-values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aero-cta-banner {
+    padding: 26px 22px;
+  }
+}
+
+@media (max-width: 600px) {
+  .aero-values-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .aero-contact-form-card {
+    padding: 22px;
   }
 }
