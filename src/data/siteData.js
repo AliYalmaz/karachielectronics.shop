@@ -246,7 +246,7 @@ export const GLOBAL_BRANDS = [
     project: 'RASHID SOLAR / PROJECT 02',
     location: 'LOCATION: HAWKS BAY ROAD, KARACHI',
     efficiency: 'EST. EFFICIENCY: 95.8%',
-    image: 'https://images.unsplash.com/photo-1730807908064-c087959dd52c?auto=format&fit=crop&w=1400&q=80',
+    image: '/images/project-breaker-box.jpg',
   },
   {
     id: 'huawei',
@@ -270,7 +270,7 @@ export const GLOBAL_BRANDS = [
     project: 'RASHID SOLAR / PROJECT 09',
     location: 'LOCATION: DHA & CLIFTON, KARACHI',
     efficiency: 'EST. EFFICIENCY: 95.9%',
-    image: 'https://images.unsplash.com/photo-1769697265831-02425ab88a11?auto=format&fit=crop&w=1400&q=80',
+    image: '/images/project-karachi-bungalow.jpg',
   },
 ]
 
@@ -284,14 +284,14 @@ export const CLIENT_STORIES = [
   },
   {
     id: 2,
-    image: 'https://images.unsplash.com/photo-1769697265831-02425ab88a11?auto=format&fit=crop&w=900&q=80',
+    image: '/images/bg-ac.jpg',
     quote:
       'Same-day visit in Keamari for our 1.5 Ton inverter AC. Proper pressure wash and R410A gas refill — cooling is like brand new.',
     author: 'SALMAN KHAN, KEAMARI, KARACHI',
   },
   {
     id: 3,
-    image: 'https://images.unsplash.com/photo-1730807908064-c087959dd52c?auto=format&fit=crop&w=900&q=80',
+    image: '/images/project-karachi-bungalow.jpg',
     quote:
       'Our deep freezer stopped cooling during summer. Muhammad Rashid diagnosed the thermostat and relay right at our doorstep.',
     author: 'IMRAN QURESHI, HAWKS BAY ROAD',
