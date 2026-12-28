@@ -185,8 +185,10 @@ a {
 
 /* ─── HERO ───────────────────────────────────────────────────────────────── */
 .aero-hero {
+  position: relative;
+  z-index: 2;
   padding-top: 26px;
-  padding-bottom: 54px;
+  padding-bottom: 24px;
 }
 
 .aero-hero-top {
@@ -2176,8 +2178,11 @@ a {
 }
 
 .aero-textloop-band {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  margin: -3.5% 0;
+  margin: -5.5% 0 -3.5%;
+  opacity: 0.4;
   overflow: hidden;
 }
 
