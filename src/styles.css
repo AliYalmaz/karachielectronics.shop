@@ -2176,27 +2176,29 @@ a {
 }
 
 .aero-textloop-band {
+  position: relative;
   width: 100%;
-  margin: -18px 0 8px;
+  height: clamp(54px, 6.6vw, 88px);
+  margin: 0;
+  background: var(--secondary);
   overflow: hidden;
 }
 
+.aero-textloop-band .text-loop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 820px);
+  transform: translate(-50%, -50%);
+}
+
 .aero-textloop-band .text-loop-svg {
-  max-height: 290px;
+  width: 100%;
+  height: auto;
 }
 
 .aero-about-card-wrap {
   display: flex;
   justify-content: center;
   align-items: center;
-}
-
-@media (max-width: 900px) {
-  .aero-textloop-band {
-    margin: -8px 0 4px;
-  }
-
-  .aero-textloop-band .text-loop-svg {
-    max-height: 210px;
-  }
 }
