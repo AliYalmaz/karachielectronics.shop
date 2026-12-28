@@ -1545,6 +1545,14 @@ a {
 }
 
 /* ─── ABOUT OWNER SECTION ────────────────────────────────────────────────── */
+.aero-section-about {
+  background: var(--neutral-2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding-top: 72px;
+  padding-bottom: 76px;
+}
+
 .aero-about-grid {
   display: grid;
   grid-template-columns: minmax(260px, 380px) 1fr;
@@ -1624,7 +1632,7 @@ a {
 }
 
 .aero-about-stat {
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--neutral-1);
   border: 1px solid rgba(17, 24, 39, 0.08);
   border-radius: 16px;
   padding: 14px 16px;

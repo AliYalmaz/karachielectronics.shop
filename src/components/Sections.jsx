@@ -40,7 +40,7 @@ export function AboutOwnerSection({ t, lang = 'ur' }) {
   }
 
   return (
-    <section className="aero-section" id="about">
+    <section className="aero-section aero-section-about" id="about">
       <div className="aero-container">
         <div className="aero-eyebrow">{t.about.eyebrow}</div>
         <h2 className="aero-section-heading">
