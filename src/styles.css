@@ -2176,23 +2176,17 @@ a {
 }
 
 .aero-textloop-band {
-  position: relative;
   width: 100%;
-  height: clamp(54px, 6.6vw, 88px);
-  margin: 0;
-  background: var(--secondary);
+  margin: -3.5% 0;
   overflow: hidden;
 }
 
 .aero-textloop-band .text-loop {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, 820px);
-  transform: translate(-50%, -50%);
+  width: 100%;
 }
 
 .aero-textloop-band .text-loop-svg {
+  display: block;
   width: 100%;
   height: auto;
 }

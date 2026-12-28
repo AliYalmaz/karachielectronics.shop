@@ -53,25 +53,30 @@ export function HomePage({ t, lang, navigate, setModalMode }) {
         </div>
       </section>
 
-      {/* ─── BRANDED TEXT LOOP STRIP ─────────────────────────────────────── */}
+      {/* ─── BRANDED TEXT LOOP WAVE STRIP ────────────────────────────────── */}
       <div className="aero-textloop-band" aria-label="Rashid Solar Karachi">
         <TextLoop
           text="RASHID SOLAR ✦ KARACHI"
-          shape="line"
-          speed={85}
+          shape="wave"
+          speed={90}
           direction="forward"
           separator="✦"
+          curviness={90}
           tilt={0}
-          fontSize={36}
+          fontSize={46}
           fontWeight={800}
           letterSpacing={2}
           uppercase
           ribbon
           ribbonColor="#0D0C0A"
           color="#AAD901"
-          ribbonWidth={80}
-          cross={false}
+          ribbonWidth={86}
           edgeFade={0}
+          cross={false}
+          crossAngle={16}
+          draggable={false}
+          scrollBoost={0}
+          outline={false}
           pauseOnHover
         />
       </div>
