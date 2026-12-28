@@ -48,25 +48,6 @@ export function HomePage({ t, navigate, setModalMode }) {
               alt="Monocrystalline solar panel array"
               className="aero-hero-bg"
             />
-
-            <div className="aero-hero-stat-card">
-              <div className="aero-hero-stat-left">
-                <div>
-                  <div className="aero-hero-stat-num">{t.hero.statNum}</div>
-                  <div className="aero-hero-stat-copy">{t.hero.statCopy}</div>
-                </div>
-                <button
-                  type="button"
-                  className="aero-white-pill-btn"
-                  onClick={() => navigate('/solutions', 'configurator')}
-                >
-                  {t.hero.statBtn}
-                </button>
-              </div>
-              <div className="aero-hero-stat-portrait">
-                <img src="/images/bg-solar.jpg" alt="Smart Hybrid Solar System" />
-              </div>
-            </div>
           </div>
         </div>
       </section>
