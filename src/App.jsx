@@ -91,7 +91,7 @@ export default function App() {
   const renderPage = () => {
     switch (currentPath) {
       case '/about':
-        return <AboutPage t={t} navigate={navigate} setModalMode={setModalMode} />
+        return <AboutPage t={t} lang={lang} navigate={navigate} setModalMode={setModalMode} />
       case '/solutions':
         return <SolutionsPage t={t} navigate={navigate} />
       case '/projects':
@@ -100,7 +100,7 @@ export default function App() {
         return <ContactPage t={t} />
       case '/':
       default:
-        return <HomePage t={t} navigate={navigate} setModalMode={setModalMode} />
+        return <HomePage t={t} lang={lang} navigate={navigate} setModalMode={setModalMode} />
     }
   }
 

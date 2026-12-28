@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { trackEvent } from '@aptabase/web'
 import { SITE_INFO } from '../data/siteData'
 import { waLink } from '../utils/waLink'
+import SquishSwitch from './reactbits/SquishSwitch'
+import SpecularButton from './reactbits/SpecularButton'
 
 export function Layout({
   t,
@@ -74,24 +76,60 @@ export function Layout({
             </nav>
 
             <div className="aero-header-actions">
-              <button
-                type="button"
-                className="aero-lang-btn"
-                aria-label={t.langToggleAria}
-                onClick={() => setLang((prev) => (prev === 'ur' ? 'en' : 'ur'))}
-              >
-                {t.langToggle}
-              </button>
-              <a
-                href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a call regarding Rashid Solar services.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="aero-book-btn"
-                onClick={() => trackEvent('book_a_call_click', { location: 'header' })}
+              <div className="aero-lang-switch-wrap" dir="ltr">
+                <button
+                  type="button"
+                  className={`aero-lang-code ${lang === 'ur' ? 'is-active' : ''}`}
+                  onClick={() => setLang('ur')}
+                >
+                  اردو
+                </button>
+                <SquishSwitch
+                  checked={lang === 'en'}
+                  onChange={(isEn) => setLang(isEn ? 'en' : 'ur')}
+                  ariaLabel={t.langToggleAria}
+                  trackColor="#0D0C0A"
+                  trackOnColor="#AAD901"
+                  thumbColor="#AAD901"
+                  thumbOnColor="#0D0C0A"
+                  width={56}
+                  height={28}
+                  radius={14}
+                  speed={55}
+                  stretch={38}
+                />
+                <button
+                  type="button"
+                  className={`aero-lang-code ${lang === 'en' ? 'is-active' : ''}`}
+                  onClick={() => setLang('en')}
+                >
+                  EN
+                </button>
+              </div>
+              <SpecularButton
+                size="sm"
+                radius={12}
+                tint="#0D0C0A"
+                tintOpacity={0.94}
+                textColor="#FCFDFB"
+                lineColor="#AAD901"
+                baseColor="#3a3d35"
+                intensity={1.1}
+                idleIntensity={0.45}
+                glow={1}
+                followMouse
+                onClick={() => {
+                  trackEvent('book_a_call_click', { location: 'header' })
+                  window.open(
+                    waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a call regarding Rashid Solar services.`),
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
+                }}
               >
                 <span>{t.nav.bookCall}</span>
                 <span aria-hidden="true">↗</span>
-              </a>
+              </SpecularButton>
             </div>
 
             <button
@@ -122,29 +160,60 @@ export function Layout({
                   {item.label}
                 </a>
               ))}
-              <button
-                type="button"
-                className="aero-lang-btn"
-                aria-label={t.langToggleAria}
-                onClick={() => {
-                  setLang((prev) => (prev === 'ur' ? 'en' : 'ur'))
-                  setMobileMenuOpen(false)
-                }}
-              >
-                {t.langToggle}
-              </button>
-              <a
-                href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a call regarding Rashid Solar services.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="aero-lime-btn"
+              <div className="aero-lang-switch-wrap" dir="ltr" style={{ justifyContent: 'flex-start' }}>
+                <button
+                  type="button"
+                  className={`aero-lang-code ${lang === 'ur' ? 'is-active' : ''}`}
+                  onClick={() => setLang('ur')}
+                >
+                  اردو
+                </button>
+                <SquishSwitch
+                  checked={lang === 'en'}
+                  onChange={(isEn) => setLang(isEn ? 'en' : 'ur')}
+                  ariaLabel={t.langToggleAria}
+                  trackColor="#0D0C0A"
+                  trackOnColor="#AAD901"
+                  thumbColor="#AAD901"
+                  thumbOnColor="#0D0C0A"
+                  width={56}
+                  height={28}
+                  radius={14}
+                  speed={55}
+                  stretch={38}
+                />
+                <button
+                  type="button"
+                  className={`aero-lang-code ${lang === 'en' ? 'is-active' : ''}`}
+                  onClick={() => setLang('en')}
+                >
+                  EN
+                </button>
+              </div>
+              <SpecularButton
+                size="md"
+                radius={12}
+                tint="#0D0C0A"
+                tintOpacity={0.94}
+                textColor="#FCFDFB"
+                lineColor="#AAD901"
+                baseColor="#3a3d35"
+                intensity={1.1}
+                idleIntensity={0.45}
+                glow={1}
+                followMouse
                 onClick={() => {
                   setMobileMenuOpen(false)
                   trackEvent('book_a_call_click', { location: 'mobile_menu' })
+                  window.open(
+                    waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a call regarding Rashid Solar services.`),
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
                 }}
               >
-                {t.nav.bookCall} ↗
-              </a>
+                <span>{t.nav.bookCall} ↗</span>
+              </SpecularButton>
             </div>
           )}
         </div>

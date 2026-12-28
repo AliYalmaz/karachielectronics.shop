@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { trackEvent } from '@aptabase/web'
 import { SITE_INFO } from '../data/siteData'
 import { waLink } from '../utils/waLink'
+import ProfileCard from './reactbits/ProfileCard'
+import SpecularButton from './reactbits/SpecularButton'
 
 const TEAM_AVATARS = [
   { id: 't1', label: 'MR', img: '/images/rashid.jpg' },
@@ -27,7 +29,16 @@ export function PageHero({ eyebrow, title, desc, actions }) {
   )
 }
 
-export function AboutOwnerSection({ t }) {
+export function AboutOwnerSection({ t, lang = 'ur' }) {
+  const openWhatsApp = (location) => {
+    trackEvent('whatsapp_click', { location })
+    window.open(
+      waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I saw your profile on Rashid Solar and would like to discuss a service.`),
+      '_blank',
+      'noopener,noreferrer'
+    )
+  }
+
   return (
     <section className="aero-section" id="about">
       <div className="aero-container">
@@ -39,16 +50,27 @@ export function AboutOwnerSection({ t }) {
         </h2>
 
         <div className="aero-about-grid">
-          <div className="aero-about-photo-wrap">
-            <img
-              src="/images/rashid.jpg"
-              alt={t.about.badgeName}
-              className="aero-about-photo"
+          <div className="aero-about-card-wrap">
+            <ProfileCard
+              name={t.about.badgeName}
+              title={t.about.badgeRole}
+              handle="rashidsolar"
+              status={lang === 'ur' ? 'کراچی میں دستیاب' : 'Available in Karachi'}
+              statusColor="#AAD901"
+              contactText={lang === 'ur' ? 'رابطہ' : 'Contact'}
+              avatarUrl="/images/rashid.jpg"
+              miniAvatarUrl="/images/rashid.jpg"
+              holo={0.75}
+              glare={0.45}
+              tiltStrength={11}
+              parallax={7}
+              radius={18}
+              enableTilt
+              intro
+              showUserInfo
+              theme="dark"
+              onContactClick={() => openWhatsApp('owner_profile_card')}
             />
-            <div className="aero-about-badge">
-              <strong>{t.about.badgeName}</strong>
-              <span>{t.about.badgeRole}</span>
-            </div>
           </div>
 
           <div className="aero-about-content">
@@ -71,15 +93,22 @@ export function AboutOwnerSection({ t }) {
             </div>
 
             <div>
-              <a
-                href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I saw your profile on Rashid Solar and would like to discuss a service.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="aero-lime-btn"
-                onClick={() => trackEvent('whatsapp_click', { location: 'about_owner' })}
+              <SpecularButton
+                size="md"
+                radius={12}
+                tint="#0D0C0A"
+                tintOpacity={0.95}
+                textColor="#FCFDFB"
+                lineColor="#AAD901"
+                baseColor="#3a3d35"
+                intensity={1.1}
+                idleIntensity={0.45}
+                glow={1}
+                followMouse
+                onClick={() => openWhatsApp('about_owner')}
               >
-                {t.about.cta} ↗
-              </a>
+                <span>{t.about.cta} ↗</span>
+              </SpecularButton>
             </div>
           </div>
         </div>
@@ -566,15 +595,29 @@ export function FaqSection({ t }) {
             <div>
               <div className="aero-faq-cta-title">{t.faq.ctaTitle}</div>
               <p className="aero-faq-cta-copy">{t.faq.ctaCopy}</p>
-              <a
-                href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I have a question about Rashid Solar services.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="aero-lime-btn"
-                onClick={() => trackEvent('whatsapp_click', { location: 'faq' })}
+              <SpecularButton
+                size="md"
+                radius={12}
+                tint="#0D0C0A"
+                tintOpacity={0.95}
+                textColor="#FCFDFB"
+                lineColor="#AAD901"
+                baseColor="#3a3d35"
+                intensity={1.1}
+                idleIntensity={0.45}
+                glow={1}
+                followMouse
+                onClick={() => {
+                  trackEvent('whatsapp_click', { location: 'faq' })
+                  window.open(
+                    waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I have a question about Rashid Solar services.`),
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
+                }}
               >
-                {t.faq.ctaBtn}
-              </a>
+                <span>{t.faq.ctaBtn}</span>
+              </SpecularButton>
             </div>
           </div>
 

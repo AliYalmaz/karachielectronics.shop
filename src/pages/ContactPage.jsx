@@ -3,6 +3,7 @@ import { trackEvent } from '@aptabase/web'
 import { SITE_INFO } from '../data/siteData'
 import { waLink } from '../utils/waLink'
 import { FaqSection, PageHero } from '../components/Sections'
+import SpecularButton from '../components/reactbits/SpecularButton'
 
 export function ContactPage({ t }) {
   const page = t.pages.contact
@@ -85,9 +86,22 @@ export function ContactPage({ t }) {
                   value={form.note}
                   onChange={(e) => setForm((p) => ({ ...p, note: e.target.value }))}
                 />
-                <button type="submit" className="aero-lime-btn">
-                  {t.modal.sendWaBtn}
-                </button>
+                <SpecularButton
+                  type="submit"
+                  size="md"
+                  radius={12}
+                  tint="#0D0C0A"
+                  tintOpacity={0.95}
+                  textColor="#FCFDFB"
+                  lineColor="#AAD901"
+                  baseColor="#3a3d35"
+                  intensity={1.1}
+                  idleIntensity={0.45}
+                  glow={1}
+                  followMouse
+                >
+                  <span>{t.modal.sendWaBtn}</span>
+                </SpecularButton>
               </form>
             </div>
 
@@ -97,15 +111,29 @@ export function ContactPage({ t }) {
                 <div className="aero-contact-card-big">{SITE_INFO.phoneDisplay}</div>
                 <div className="aero-contact-card-meta">{SITE_INFO.email}</div>
                 <div className="aero-contact-card-actions">
-                  <a
-                    href={waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a service in Karachi.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="aero-lime-btn"
-                    onClick={() => trackEvent('whatsapp_click', { location: 'contact_page_card' })}
+                  <SpecularButton
+                    size="sm"
+                    radius={12}
+                    tint="#AAD901"
+                    tintOpacity={0.92}
+                    textColor="#0D0C0A"
+                    lineColor="#ffffff"
+                    baseColor="#7ea100"
+                    intensity={1}
+                    idleIntensity={0.4}
+                    glow={0.9}
+                    followMouse
+                    onClick={() => {
+                      trackEvent('whatsapp_click', { location: 'contact_page_card' })
+                      window.open(
+                        waLink(`Assalam-o-Alaikum ${SITE_INFO.owner}, I would like to book a service in Karachi.`),
+                        '_blank',
+                        'noopener,noreferrer'
+                      )
+                    }}
                   >
-                    {page.whatsappBtn}
-                  </a>
+                    <span>{page.whatsappBtn}</span>
+                  </SpecularButton>
                   <a href={`tel:+${SITE_INFO.whatsapp}`} className="aero-white-pill-btn">
                     {page.callNowBtn}
                   </a>

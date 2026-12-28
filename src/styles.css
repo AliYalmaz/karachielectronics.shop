@@ -2151,3 +2151,52 @@ a {
     padding: 22px;
   }
 }
+
+/* ─── REACT BITS INTEGRATIONS (SWITCH, TEXT LOOP, PROFILE CARD) ──────────── */
+.aero-lang-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aero-lang-code {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.aero-lang-code.is-active {
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.aero-textloop-band {
+  width: 100%;
+  margin: -18px 0 8px;
+  overflow: hidden;
+}
+
+.aero-textloop-band .text-loop-svg {
+  max-height: 290px;
+}
+
+.aero-about-card-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .aero-textloop-band {
+    margin: -8px 0 4px;
+  }
+
+  .aero-textloop-band .text-loop-svg {
+    max-height: 210px;
+  }
+}

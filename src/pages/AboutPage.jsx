@@ -4,7 +4,7 @@ import {
   PageHero,
 } from '../components/Sections'
 
-export function AboutPage({ t, navigate, setModalMode }) {
+export function AboutPage({ t, lang, navigate, setModalMode }) {
   const page = t.pages.about
 
   return (
@@ -24,7 +24,7 @@ export function AboutPage({ t, navigate, setModalMode }) {
         }
       />
 
-      <AboutOwnerSection t={t} />
+      <AboutOwnerSection t={t} lang={lang} />
 
       <section className="aero-section">
         <div className="aero-container">

@@ -7,8 +7,9 @@ import {
   SolutionsSection,
   StoriesSection,
 } from '../components/Sections'
+import TextLoop from '../components/reactbits/TextLoop'
 
-export function HomePage({ t, navigate, setModalMode }) {
+export function HomePage({ t, lang, navigate, setModalMode }) {
   return (
     <>
       {/* ─── HERO ────────────────────────────────────────────────────────── */}
@@ -52,7 +53,33 @@ export function HomePage({ t, navigate, setModalMode }) {
         </div>
       </section>
 
-      <AboutOwnerSection t={t} />
+      {/* ─── BRANDED TEXT LOOP MARQUEE ───────────────────────────────────── */}
+      <div className="aero-textloop-band" aria-label="Rashid Solar Karachi">
+        <TextLoop
+          text="RASHID SOLAR ✦ KARACHI"
+          shape="wave"
+          speed={85}
+          direction="forward"
+          separator="✦"
+          curviness={52}
+          tilt={0}
+          fontSize={40}
+          fontWeight={800}
+          letterSpacing={2}
+          uppercase
+          ribbon
+          ribbonColor="#0D0C0A"
+          color="#AAD901"
+          ribbonWidth={78}
+          cross
+          crossColor="#AAD901"
+          crossAngle={14}
+          edgeFade={0.14}
+          pauseOnHover
+        />
+      </div>
+
+      <AboutOwnerSection t={t} lang={lang} />
       <HowItWorksSection t={t} onMeetTeam={() => setModalMode('team')} />
       <ConfiguratorSection t={t} />
       <SolutionsSection t={t} />
